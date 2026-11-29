@@ -1,6 +1,8 @@
 module.exports = {
   apps: [{
     name: 'febro',
+    out_file: '/home/ubuntu/codex/logs/febro-out.log',
+    error_file: '/home/ubuntu/codex/logs/febro-error.log',
     script: './server.js',
     cwd: '/opt/febro',
     instances: 1,

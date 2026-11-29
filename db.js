@@ -233,6 +233,6 @@ for(const r of db.prepare("SELECT DISTINCT category FROM entries WHERE kind='pro
 }
 require('./portfolio-ecosystem').addEcosystemProjects(db);
 const getSettings=()=>Object.fromEntries(db.prepare('SELECT key,value FROM settings').all().map(x=>[x.key,x.value]));
-const entries=(kind,enabled=true)=>db.prepare('SELECT * FROM entries WHERE kind=?'+(enabled?' AND enabled=1':'')+(['experience','education'].includes(kind)?' ORDER BY CAST(year AS INTEGER) DESC, id DESC':kind==='tool'?" ORDER BY CASE category WHEN 'Network' THEN 1 WHEN 'Server' THEN 2 WHEN 'DevOps' THEN 3 WHEN 'Security' THEN 4 ELSE 5 END, id ASC":' ORDER BY featured DESC, id DESC')).all(kind);
+const entries=(kind,enabled=true)=>db.prepare('SELECT * FROM entries WHERE kind=?'+(enabled?' AND enabled=1':'')+(['experience','education','certification','training','achievement','organization','assignment'].includes(kind)?' ORDER BY year DESC, id DESC':kind==='tool'?" ORDER BY CASE category WHEN 'Network' THEN 1 WHEN 'Server' THEN 2 WHEN 'DevOps' THEN 3 WHEN 'Security' THEN 4 ELSE 5 END, id ASC":' ORDER BY featured DESC, id DESC')).all(kind);
 const getEntry=(kind,slug)=>db.prepare('SELECT * FROM entries WHERE kind=? AND slug=?').get(kind,slug);
 module.exports={db, getSettings,entries,getEntry,DATA_DIR};

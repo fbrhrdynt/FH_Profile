@@ -36,6 +36,18 @@ test('admin authentication, CSRF, content create and visibility',async()=>{
  const save=await req(srv.base,'/admin/content/save',{method:'POST',headers:{cookie,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({_csrf:csrf,kind:'post',title:'A Verified Test Post',description:'Created through admin.',body:'## Hello',enabled:'1',category:'Test'})});assert.equal(save.status,303);
  const publicPost=await req(srv.base,'/posts/a-verified-test-post');assert.equal(publicPost.status,200);assert.match(await publicPost.text(),/Created through admin/);
  const del=await req(srv.base,'/admin/content/'+db.prepare("SELECT id FROM entries WHERE slug='a-verified-test-post'").get().id+'/delete',{method:'POST',headers:{cookie,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({_csrf:csrf})});assert.equal(del.status,303);assert.equal((await req(srv.base,'/posts/a-verified-test-post')).status,404);
+ for(const kind of ['training','achievement','organization','assignment']){
+  const form={_csrf:csrf,kind,title:'Career test '+kind,description:'Verified',enabled:'1',year:'2026-07'};
+  const opts={method:'POST',headers:{cookie,'content-type':'application/x-www-form-urlencoded'}};
+  assert.equal((await req(srv.base,'/admin/content/save',{...opts,body:new URLSearchParams(form)})).status,303);
+  const row=db.prepare('SELECT * FROM entries WHERE kind=? AND title=?').get(kind,form.title);assert.ok(row);
+  assert.equal((await req(srv.base,'/admin/content/'+row.id+'/edit',{headers:{cookie}})).status,200);
+  assert.equal((await req(srv.base,'/admin/content?kind='+kind)).status,303);
+  assert.equal((await req(srv.base,'/admin/content/save',{...opts,body:new URLSearchParams({...form,id:String(row.id),title:'Updated '+kind})})).status,303);
+  assert.match(await(await req(srv.base,'/cv')).text(),new RegExp('Updated '+kind));
+  assert.equal((await req(srv.base,'/admin/content/'+row.id+'/delete',{...opts,body:new URLSearchParams({_csrf:csrf})})).status,303);
+  assert.equal(db.prepare('SELECT id FROM entries WHERE id=?').get(row.id),undefined);
+ }
  db.close();
 });
 

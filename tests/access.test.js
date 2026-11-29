@@ -113,7 +113,7 @@ test('certificate multi-select, media editor and daily rate limit',async()=>{
  for(const url of ['/admin','/admin/content?kind=project','/admin/content?kind=post','/admin/content?kind=tool','/admin/content?kind=experience','/admin/content?kind=education','/admin/content?kind=certification','/admin/cv-management','/admin/access-requests','/admin/cv-requests','/admin/contact-messages','/admin/project-categories','/admin/settings','/admin/content/new?kind=project','/admin/content/new?kind=post']){
  assert.equal((await req(url,{headers:{cookie}})).status,200,url);assert.equal((await req(url)).status,303,'unauthenticated '+url);
  }
- const nav=html.match(/<nav aria-label="CMS navigation">([\s\S]*?)<\/nav>/)[1];const links=[...nav.matchAll(/href="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Set(links).size,13);assert.equal(links.length,13);assert.match(nav,/aria-current="page"/);
+ const nav=html.match(/<nav aria-label="CMS navigation">([\s\S]*?)<\/nav>/)[1];const links=[...nav.matchAll(/href="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Set(links).size,17);assert.equal(links.length,17);assert.match(nav,/aria-current="page"/);
  });
 
 test('Skill Groups visual editor preserves JSON and malformed legacy data',async()=>{
