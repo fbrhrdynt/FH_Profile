@@ -46,7 +46,7 @@ a:hover { color: var(--accent-2); }
 .brand { font-family: var(--mono); font-size: 13px; gap: 10px; color: var(--ink); }
 .brand-mark { width: 30px; height: 30px; border-radius: 9px; font-size: 13px; background: linear-gradient(135deg, var(--accent), #7a5cff); box-shadow: 0 6px 20px -6px var(--accent); transition: transform .5s var(--spring); }
 .brand:hover .brand-mark { transform: rotate(-10deg) scale(1.08); }
-.main-nav { position: relative; gap: 2px; padding: 4px; border-radius: 999px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--line); }
+.main-nav { position: relative; height: auto; align-self: center; gap: 2px; padding: 4px; border-radius: 999px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--line); }
 .nav-link { position: relative; z-index: 1; height: 34px; padding: 0 14px; border-radius: 999px; color: var(--text); font-size: 13.5px; font-weight: 550; }
 .nav-link:hover, .nav-link.active { color: var(--ink); }
 .nav-link.active::after { display: none; }
