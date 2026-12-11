@@ -6,7 +6,7 @@ const PREFIX='/api/integrations/one/v1';
 const digest=s=>crypto.createHash('sha256').update(s).digest('hex');
 function signature(key,timestamp,nonce,method,path,body=''){return crypto.createHmac('sha256',key).update([timestamp,nonce,method,path,body].join('\n')).digest('hex');}
 function equal(a,b){const aa=Buffer.from(String(a||'')),bb=Buffer.from(String(b||''));return aa.length===bb.length&&crypto.timingSafeEqual(aa,bb);}
-function setup({db,accessHandler,cvAction}){
+function setup({db,accessHandler,cvAction,site}){
  db.exec(`CREATE TABLE IF NOT EXISTS one_integration_nonces(nonce TEXT PRIMARY KEY,expires_at INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS one_integration_actions(key TEXT PRIMARY KEY,fingerprint TEXT NOT NULL,result TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
  CREATE TABLE IF NOT EXISTS one_integration_audit(id INTEGER PRIMARY KEY,kind TEXT NOT NULL,request_id INTEGER NOT NULL,actor TEXT NOT NULL,event TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
@@ -34,6 +34,7 @@ function setup({db,accessHandler,cvAction}){
  function totals(){return {document:db.prepare('SELECT count(*) n FROM access_requests').get().n,cv:db.prepare('SELECT count(*) n FROM cv_requests').get().n,contact:db.prepare('SELECT count(*) n FROM contact_messages').get().n,pending:db.prepare("SELECT (SELECT count(*) FROM access_requests WHERE status IN ('pending','email_failed'))+(SELECT count(*) FROM cv_requests WHERE review_status IN ('pending','email_failed')) n").get().n,unread:db.prepare('SELECT count(*) n FROM contact_messages WHERE is_read=0').get().n};}
  const reply=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
  async function body(req){let s='';for await(const chunk of req){s+=chunk;if(Buffer.byteLength(s)>16384)throw Error('Payload too large');}return s;}
+ async function bytes(req,max){const chunks=[];let n=0;for await(const chunk of req){n+=chunk.length;if(n>max)throw Error('Payload too large');chunks.push(chunk);}return Buffer.concat(chunks);}
  function capture(){return {statusCode:200,headers:{},writeHead(code,h){this.statusCode=code;Object.assign(this.headers,h);},setHeader(k,v){this.headers[k.toLowerCase()]=v;},end(text){this.text=String(text||'');}};}
  async function handler(req,res,url){
   if(url.pathname==='/api/integrations/files/v1/grant'){
@@ -50,11 +51,17 @@ function setup({db,accessHandler,cvAction}){
   const key=process.env.FEBRO_ONE_CMS_SECRET;
   const timestamp=String(req.headers['x-febro-timestamp']||''),nonce=String(req.headers['x-febro-nonce']||'');
   if(!key||key.length<32||req.headers.origin||!/^\d{13}$/.test(timestamp)||Math.abs(Date.now()-Number(timestamp))>300000||!/^[a-zA-Z0-9_-]{16,128}$/.test(nonce))return reply(res,401,{error:'Unauthorized'});
-  let text;try{text=await body(req);}catch{return reply(res,413,{error:'Payload too large'});}
+  // Site management (/site/*) carries forms up to 3 MB and uploads up to 25 MB; uploads sign the body's SHA-256.
+  const siteRoute=url.pathname.slice(PREFIX.length).startsWith('/site/')&&site;
+  const bodyHash=String(req.headers['x-febro-body-sha256']||'');
+  let text,rawBody;
+  try{if(siteRoute){rawBody=await bytes(req,bodyHash?25e6:3e6);text=bodyHash?bodyHash:rawBody.toString('utf8');}else text=await body(req);}catch{return reply(res,413,{error:'Payload too large'});}
+  if(siteRoute&&bodyHash&&(!/^[a-f0-9]{64}$/.test(bodyHash)||!equal(bodyHash,crypto.createHash('sha256').update(rawBody).digest('hex'))))return reply(res,400,{error:'Body digest mismatch'});
   if(!equal(req.headers['x-febro-signature'],signature(key,timestamp,nonce,req.method,url.pathname+url.search,text)))return reply(res,401,{error:'Unauthorized'});
   db.prepare('DELETE FROM one_integration_nonces WHERE expires_at<?').run(Date.now());
   try{db.prepare('INSERT INTO one_integration_nonces VALUES(?,?)').run(nonce,Date.now()+600000);}catch{return reply(res,409,{error:'Replay rejected'});}
   const route=url.pathname.slice(PREFIX.length);
+  if(siteRoute)return site.handle(req,res,url,route.slice('/site'.length),rawBody,String(req.headers['x-febro-actor']||'Febro One').slice(0,200));
   if(req.method==='GET'&&route==='/overview')return reply(res,200,{totals:totals()});
   if(req.method==='GET'&&route==='/inbox'){
    const kind=url.searchParams.get('kind'),limit=Math.min(200,Math.max(1,Number(url.searchParams.get('limit'))||100)),offset=Math.max(0,Number(url.searchParams.get('offset'))||0);

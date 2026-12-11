@@ -238,13 +238,18 @@ async function downloadCV(res,token){
 
 const access=require('./access');
 const accessHandler=access.setup({db,mail,send,redirect,readForm,csrfValid,adminShell,page,getSettings});
-const oneIntegration=require('./one-integration').setup({db,accessHandler,cvAction:handleCVAdminAction});
+// Requests dispatched in-process by the Febro One bridge carry their admin identity on this symbol
+// (never settable over HTTP); every other request authenticates with the fh_admin session cookie.
+const ONE_AUTH=Symbol('febroOneAuth');
+const authOf=req=>req[ONE_AUTH]||getAuth(req);
+const oneSite=require('./one-site').setup({db,dispatch:(req,res)=>main(req,res),ONE_AUTH,adminKinds,entryFields,profileFields,getSettings,getCategories,cvConfig:()=>cvDocuments.config(db)});
+const oneIntegration=require('./one-integration').setup({db,accessHandler,cvAction:handleCVAdminAction,site:oneSite});
 async function main(req,res){const url=new URL(req.url,'http://localhost'),pathname=decodeURIComponent(url.pathname).replace(/\/+$/,'')||'/';if(staticFile(pathname,res))return;
  if(url.pathname.startsWith('/api/integrations/one/v1')||url.pathname==='/api/integrations/files/v1/grant')return oneIntegration.handler(req,res,url);
  const site=getSettings();const method=req.method;
- if(url.pathname==='/access-request'||url.pathname.startsWith('/admin/access-requests'))return accessHandler(req,res,url,getAuth(req));
+ if(url.pathname==='/access-request'||url.pathname.startsWith('/admin/access-requests'))return accessHandler(req,res,url,authOf(req));
  const mediaFile=pathname.match(/^\/media\/file\/(\d+)\/(preview|download)$/);
- if(mediaFile)return mediaStream.stream(req,res,db,getAuth(req),Number(mediaFile[1]),mediaFile[2]);
+ if(mediaFile)return mediaStream.stream(req,res,db,authOf(req),Number(mediaFile[1]),mediaFile[2]);
  if(pathname==='/api/cv-request'&&method==='POST')return handleCVRequest(req,res);
  if(pathname==='/api/contact'&&method==='POST')return handleContact(req,res);
  const cvDownload=pathname.match(/^\/cv\/download\/([a-f0-9]{64})$/);if(cvDownload&&method==='GET')return downloadCV(res,cvDownload[1]);
@@ -256,7 +261,7 @@ async function main(req,res){const url=new URL(req.url,'http://localhost'),pathn
  if(/^\/tools\/[a-z0-9-]+$/.test(pathname))return redirect(res,'/tools');
  if(pathname==='/automation'||/^\/automation\//.test(pathname))return redirect(res,'/portfolio');
  if(pathname.startsWith('/admin')){
-  const auth=getAuth(req);
+  const auth=authOf(req);
   if(pathname==='/admin/login'){if(method==='GET')return send(res,200,loginPage());if(method==='POST'){const now=Date.now(),ip=req.socket.remoteAddress||'local',attempt=loginAttempts.get(ip)||{count:0,since:now};if(now-attempt.since>15*60*1000){attempt.count=0;attempt.since=now;}if(attempt.count>=8)return send(res,429,loginPage('Too many attempts. Try again later.'));const p=await readForm(req);const a=db.prepare('SELECT * FROM admins WHERE email=?').get(String(p.email||'').trim().toLowerCase());if(!a||!verifyPassword(String(p.password||''),a.password_hash)){attempt.count++;loginAttempts.set(ip,attempt);return send(res,401,loginPage('Invalid email or password.'));}loginAttempts.delete(ip);db.prepare('DELETE FROM sessions WHERE expires_at<?').run(now);return redirect(res,'/admin',{'Set-Cookie':newSession(req,res,a.id)});}}
   if(!auth)return redirect(res,'/admin/login');
   if(pathname==='/admin/cv-management'||pathname.startsWith('/admin/cv-management/'))return cvDocuments.handle(req,res,{db,auth,url,pathname,adminShell,readForm,csrfValid});
