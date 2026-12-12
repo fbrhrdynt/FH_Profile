@@ -79,16 +79,20 @@ test('uploads must match the signed digest',async()=>{
  assert.equal(r.status,400);
 });
 
-test('closed browser admin redirects every /admin URL to Febro One',async()=>{
+test('closed browser admin is an ordinary 404 with no trace',async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fh-admin-off-')),port=await freePort();
  const proc=spawn(process.execPath,['server.js'],{cwd:ROOT,env:{...process.env,PORT:String(port),HOST:'127.0.0.1',DATA_DIR:dir,FEBRO_ADMIN_WEB:'off',FEBRO_ONE_URL:'https://one.example',FEBRO_ONE_CMS_SECRET:SECRET},stdio:'ignore'});
  const base=`http://127.0.0.1:${port}`;
  try{
   for(let i=0;i<80;i++){try{if((await fetch(base+'/health')).ok)break;}catch{}await sleep(75);}
-  for(const [from,to] of [['/admin','/site'],['/admin/login','/site'],['/admin/cv-requests','/cms?kind=cv'],['/admin/contact-messages','/cms?kind=contact'],['/admin/access-requests/4','/cms?kind=document'],['/admin/content/7/edit','/site/entry/7'],['/admin/settings','/site/profile']]){
-   const r=await fetch(base+from,{redirect:'manual'});assert.equal(r.status,303,from);assert.equal(r.headers.get('location'),'https://one.example'+to,from);
+  const missing=await (await fetch(base+'/definitely-not-a-page')).text();
+  for(const route of ['/admin','/admin/','/admin/login','/admin/cv-requests','/admin/contact-messages','/admin/access-requests/4','/admin/content/7/edit','/admin/settings','/admin-datatable.js','/admin-table-fix.css']){
+   const r=await fetch(base+route,{redirect:'manual'});assert.equal(r.status,404,route);assert.equal(r.headers.get('location'),null,route);
+   assert.equal(await r.text(),missing,route+' looks exactly like any missing page');
   }
-  const login=await fetch(base+'/admin/login',{method:'POST',body:'email=a&password=b',headers:{'content-type':'application/x-www-form-urlencoded'},redirect:'manual'});assert.equal(login.status,303);
+  const login=await fetch(base+'/admin/login',{method:'POST',body:'email=a&password=b',headers:{'content-type':'application/x-www-form-urlencoded'},redirect:'manual'});assert.equal(login.status,404);
+  const robots=await (await fetch(base+'/robots.txt')).text();assert.doesNotMatch(robots,/admin/);
+  const html=await (await fetch(base+'/')).text();assert.doesNotMatch(html,/one\.example|\/admin/,'public pages do not reveal the admin or Febro One');
   assert.equal((await fetch(base+'/')).status,200,'public site unaffected');
   // Febro One writes still reach the handlers while the browser admin is closed.
   const db=new DatabaseSync(path.join(dir,'profile.sqlite'));db.prepare("INSERT INTO admins(email,password_hash) VALUES('owner@example.com','x')").run();db.close();

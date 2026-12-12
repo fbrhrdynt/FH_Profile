@@ -241,27 +241,19 @@ const accessHandler=access.setup({db,mail,send,redirect,readForm,csrfValid,admin
 // Requests dispatched in-process by the Febro One bridge carry their admin identity on this symbol
 // (never settable over HTTP); every other request authenticates with the fh_admin session cookie.
 const ONE_AUTH=Symbol('febroOneAuth');
-function oneAdminUrl(pathname){
- const base=String(process.env.FEBRO_ONE_URL||'https://one.febro.id').replace(/\/$/,'');
- if(pathname.startsWith('/admin/cv-requests'))return base+'/cms?kind=cv';
- if(pathname.startsWith('/admin/contact-messages'))return base+'/cms?kind=contact';
- if(pathname.startsWith('/admin/access-requests'))return base+'/cms?kind=document';
- if(pathname.startsWith('/admin/cv-management'))return base+'/site/cv';
- if(pathname.startsWith('/admin/settings'))return base+'/site/profile';
- if(pathname.startsWith('/admin/project-categories'))return base+'/site/categories';
- const edit=pathname.match(/^\/admin\/(?:content\/(\d+)\/edit|media\/(\d+))/);if(edit)return base+'/site/entry/'+(edit[1]||edit[2]);
- return base+'/site';
-}
+const adminClosed=()=>process.env.FEBRO_ADMIN_WEB==='off';
+function notFound(res,site){return send(res,404,page({site,title:'Not found',robots:'noindex',body:'<main class="inner-page content-width"><div class="eyebrow">// 404</div><h1>Page not found</h1><p>This route does not exist.</p><a href="/" class="button primary">Back to home</a></main>'}));}
+
 const authOf=req=>req[ONE_AUTH]||getAuth(req);
 const oneSite=require('./one-site').setup({db,dispatch:(req,res)=>main(req,res),ONE_AUTH,adminKinds,entryFields,profileFields,getSettings,getCategories,cvConfig:()=>cvDocuments.config(db)});
 const oneIntegration=require('./one-integration').setup({db,accessHandler,cvAction:handleCVAdminAction,site:oneSite});
-async function main(req,res){const url=new URL(req.url,'http://localhost'),pathname=decodeURIComponent(url.pathname).replace(/\/+$/,'')||'/';if(staticFile(pathname,res))return;
+async function main(req,res){const url=new URL(req.url,'http://localhost'),pathname=decodeURIComponent(url.pathname).replace(/\/+$/,'')||'/';
+ // The browser admin is closed (FEBRO_ADMIN_WEB=off): every /admin path, including admin-only assets, is an
+ // ordinary 404 with no hint that it exists. Febro One's in-process bridge requests carry ONE_AUTH and pass.
+ if(adminClosed()&&pathname.startsWith('/admin')&&!req[ONE_AUTH])return notFound(res,getSettings());
+ if(staticFile(pathname,res))return;
  if(url.pathname.startsWith('/api/integrations/one/v1')||url.pathname==='/api/integrations/files/v1/grant')return oneIntegration.handler(req,res,url);
  const site=getSettings();const method=req.method;
- // febro.id is managed from Febro One (Website menu). With FEBRO_ADMIN_WEB=off the browser admin is closed
- // and old links (including notification emails) go to the matching Febro One page. In-process bridge
- // requests carry ONE_AUTH and still reach the handlers. Set FEBRO_ADMIN_WEB=on to reopen it.
- if(pathname.startsWith('/admin')&&!req[ONE_AUTH]&&process.env.FEBRO_ADMIN_WEB==='off')return redirect(res,oneAdminUrl(pathname));
  if(url.pathname==='/access-request'||url.pathname.startsWith('/admin/access-requests'))return accessHandler(req,res,url,authOf(req));
  const mediaFile=pathname.match(/^\/media\/file\/(\d+)\/(preview|download)$/);
  if(mediaFile)return mediaStream.stream(req,res,db,authOf(req),Number(mediaFile[1]),mediaFile[2]);
@@ -269,7 +261,7 @@ async function main(req,res){const url=new URL(req.url,'http://localhost'),pathn
  if(pathname==='/api/contact'&&method==='POST')return handleContact(req,res);
  const cvDownload=pathname.match(/^\/cv\/download\/([a-f0-9]{64})$/);if(cvDownload&&method==='GET')return downloadCV(res,cvDownload[1]);
  if(pathname==='/health')return send(res,200,JSON.stringify({status:'ok',app:'Febro Profile',uptime:Math.round(process.uptime())}),'application/json; charset=utf-8');
- if(pathname==='/robots.txt')return send(res,200,`User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${site.website.replace(/\/$/,'')}/sitemap.xml\n`,'text/plain; charset=utf-8');
+ if(pathname==='/robots.txt')return send(res,200,`User-agent: *\nAllow: /\n${adminClosed()?'':'Disallow: /admin\n'}Sitemap: ${site.website.replace(/\/$/,'')}/sitemap.xml\n`,'text/plain; charset=utf-8');
  if(pathname==='/sitemap.xml'){const base=site.website.replace(/\/$/,'');const routes=['/','/posts','/portfolio','/tools','/about','/cv','/contact',...['post','project'].flatMap(k=>(k==='project'?entries(k).filter(x=>accessMode(x)==='detail'):entries(k)).map(x=>`/${{post:'posts',project:'portfolio',tool:'tools',automation:'automation'}[k]}/${x.slug}`))];return send(res,200,`<?xml version="1.0" encoding="utf-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(r=>`<url><loc>${esc(base+r)}</loc></url>`).join('')}</urlset>`,'application/xml; charset=utf-8');}
  if(pathname==='/api/search'){const q=String(url.searchParams.get('q')||'').toLowerCase().trim().slice(0,100);const data=q?['post','project','tool'].flatMap(kind=>(kind==='tool'?visibleTools():kind==='project'?entries(kind).filter(x=>projectLink(x)):entries(kind)).filter(x=>[x.title,x.description,x.tags].join(' ').toLowerCase().includes(q)).slice(0,5).map(x=>({label:x.title,desc:x.description,kind,href:kind==='tool'?'/tools':(kind==='project'?projectLink(x):`/posts/${x.slug}`)}))).slice(0,14):[];return send(res,200,JSON.stringify(data),'application/json; charset=utf-8',{'Cache-Control':'no-store'});}
  if(pathname==='/cv.pdf')return send(res,404,'CV downloads are available by request only.');
@@ -325,7 +317,7 @@ async function main(req,res){const url=new URL(req.url,'http://localhost'),pathn
  if(match){const kind={posts:'post',portfolio:'project',automation:'automation',tools:'tool'}[match[1]];const item=getEntry(kind,match[2]);if(!item||!item.enabled||(kind==='project'&&accessMode(item)!=='detail'))return send(res,404,page({site,title:'Not found',body:'<main class="inner-page content-width"><h1>Page not found</h1><p>The requested content is not available.</p><a class="button primary" href="/">Back home</a></main>',robots:'noindex'}));return send(res,200,page({site,title:item.title,desc:item.description,body:kind==='tool'?toolDetail(site,item):detailPage(site,item,kind),active:({post:'Posts',project:'Portfolio',automation:'Automation',tool:'Tools'})[kind],pathName:pathname}));}
  const routes={ '/':()=>({body:home(site),active:'Home',hero:true}),'/posts':()=>({body:postsPage(),active:'Posts',title:'Blog'}),'/portfolio':()=>({body:portfolioPage(),active:'Portfolio',title:'Portfolio'}),'/tools':()=>({body:toolsPage(),active:'Tools',title:'Tools'}),'/about':()=>({body:aboutPage(site),active:'About',title:'About'}),'/cv':()=>({body:cvPage(site),active:'CV',title:'CV'}),'/contact':()=>({body:contactPage(site),active:'Contact',title:'Contact'})};
  if(routes[pathname])return send(res,200,page({site,...routes[pathname](),pathName:pathname}));
- return send(res,404,page({site,title:'Not found',robots:'noindex',body:'<main class="inner-page content-width"><div class="eyebrow">// 404</div><h1>Page not found</h1><p>This route does not exist.</p><a href="/" class="button primary">Back to home</a></main>'}));
+ return notFound(res,site);
 }
 const server=http.createServer((req,res)=>{main(req,res).catch(err=>{console.error('[error]',err);if(!res.headersSent)send(res,500,'<h1>Something went wrong.</h1>');else res.end();});});
 server.listen(PORT,HOST,()=>console.log(`Febro Personal Website running at http://${HOST}:${PORT}`));
