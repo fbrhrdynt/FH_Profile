@@ -241,12 +241,27 @@ const accessHandler=access.setup({db,mail,send,redirect,readForm,csrfValid,admin
 // Requests dispatched in-process by the Febro One bridge carry their admin identity on this symbol
 // (never settable over HTTP); every other request authenticates with the fh_admin session cookie.
 const ONE_AUTH=Symbol('febroOneAuth');
+function oneAdminUrl(pathname){
+ const base=String(process.env.FEBRO_ONE_URL||'https://one.febro.id').replace(/\/$/,'');
+ if(pathname.startsWith('/admin/cv-requests'))return base+'/cms?kind=cv';
+ if(pathname.startsWith('/admin/contact-messages'))return base+'/cms?kind=contact';
+ if(pathname.startsWith('/admin/access-requests'))return base+'/cms?kind=document';
+ if(pathname.startsWith('/admin/cv-management'))return base+'/site/cv';
+ if(pathname.startsWith('/admin/settings'))return base+'/site/profile';
+ if(pathname.startsWith('/admin/project-categories'))return base+'/site/categories';
+ const edit=pathname.match(/^\/admin\/(?:content\/(\d+)\/edit|media\/(\d+))/);if(edit)return base+'/site/entry/'+(edit[1]||edit[2]);
+ return base+'/site';
+}
 const authOf=req=>req[ONE_AUTH]||getAuth(req);
 const oneSite=require('./one-site').setup({db,dispatch:(req,res)=>main(req,res),ONE_AUTH,adminKinds,entryFields,profileFields,getSettings,getCategories,cvConfig:()=>cvDocuments.config(db)});
 const oneIntegration=require('./one-integration').setup({db,accessHandler,cvAction:handleCVAdminAction,site:oneSite});
 async function main(req,res){const url=new URL(req.url,'http://localhost'),pathname=decodeURIComponent(url.pathname).replace(/\/+$/,'')||'/';if(staticFile(pathname,res))return;
  if(url.pathname.startsWith('/api/integrations/one/v1')||url.pathname==='/api/integrations/files/v1/grant')return oneIntegration.handler(req,res,url);
  const site=getSettings();const method=req.method;
+ // febro.id is managed from Febro One (Website menu). With FEBRO_ADMIN_WEB=off the browser admin is closed
+ // and old links (including notification emails) go to the matching Febro One page. In-process bridge
+ // requests carry ONE_AUTH and still reach the handlers. Set FEBRO_ADMIN_WEB=on to reopen it.
+ if(pathname.startsWith('/admin')&&!req[ONE_AUTH]&&process.env.FEBRO_ADMIN_WEB==='off')return redirect(res,oneAdminUrl(pathname));
  if(url.pathname==='/access-request'||url.pathname.startsWith('/admin/access-requests'))return accessHandler(req,res,url,authOf(req));
  const mediaFile=pathname.match(/^\/media\/file\/(\d+)\/(preview|download)$/);
  if(mediaFile)return mediaStream.stream(req,res,db,authOf(req),Number(mediaFile[1]),mediaFile[2]);

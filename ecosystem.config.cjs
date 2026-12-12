@@ -14,7 +14,10 @@ module.exports = {
       HOST: '127.0.0.1',
       PORT: '3090',
       DATA_DIR: '/opt/febro/data',
-      COOKIE_SECURE: '1'
+      COOKIE_SECURE: '1',
+      // febro.id is managed from Febro One; 'on' reopens the browser admin at /admin.
+      FEBRO_ADMIN_WEB: 'off',
+      FEBRO_ONE_URL: 'https://one.febro.id'
     }
   }]
 };

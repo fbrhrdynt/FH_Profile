@@ -78,3 +78,22 @@ test('uploads must match the signed digest',async()=>{
  const r=await fetch(srv.base+pathq,{method:'POST',headers:{'x-febro-timestamp':ts,'x-febro-nonce':nonce,'x-febro-body-sha256':fake,'x-febro-signature':signature(SECRET,ts,nonce,'POST',pathq,fake)},body:bytes});
  assert.equal(r.status,400);
 });
+
+test('closed browser admin redirects every /admin URL to Febro One',async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fh-admin-off-')),port=await freePort();
+ const proc=spawn(process.execPath,['server.js'],{cwd:ROOT,env:{...process.env,PORT:String(port),HOST:'127.0.0.1',DATA_DIR:dir,FEBRO_ADMIN_WEB:'off',FEBRO_ONE_URL:'https://one.example',FEBRO_ONE_CMS_SECRET:SECRET},stdio:'ignore'});
+ const base=`http://127.0.0.1:${port}`;
+ try{
+  for(let i=0;i<80;i++){try{if((await fetch(base+'/health')).ok)break;}catch{}await sleep(75);}
+  for(const [from,to] of [['/admin','/site'],['/admin/login','/site'],['/admin/cv-requests','/cms?kind=cv'],['/admin/contact-messages','/cms?kind=contact'],['/admin/access-requests/4','/cms?kind=document'],['/admin/content/7/edit','/site/entry/7'],['/admin/settings','/site/profile']]){
+   const r=await fetch(base+from,{redirect:'manual'});assert.equal(r.status,303,from);assert.equal(r.headers.get('location'),'https://one.example'+to,from);
+  }
+  const login=await fetch(base+'/admin/login',{method:'POST',body:'email=a&password=b',headers:{'content-type':'application/x-www-form-urlencoded'},redirect:'manual'});assert.equal(login.status,303);
+  assert.equal((await fetch(base+'/')).status,200,'public site unaffected');
+  // Febro One writes still reach the handlers while the browser admin is closed.
+  const db=new DatabaseSync(path.join(dir,'profile.sqlite'));db.prepare("INSERT INTO admins(email,password_hash) VALUES('owner@example.com','x')").run();db.close();
+  const route=PREFIX+'/site/action',body=JSON.stringify({method:'POST',path:'/admin/content/save',form:{kind:'post',title:'Written while closed'}}),ts=String(Date.now()),nonce=crypto.randomBytes(16).toString('hex');
+  const w=await fetch(base+route,{method:'POST',headers:{'content-type':'application/json','x-febro-timestamp':ts,'x-febro-nonce':nonce,'x-febro-signature':signature(SECRET,ts,nonce,'POST',route,body)},body});
+  assert.equal(w.status,200);assert.ok((await w.json()).id);
+ }finally{proc.kill('SIGTERM');fs.rmSync(dir,{recursive:true,force:true});}
+});
