@@ -243,6 +243,10 @@ for(const r of db.prepare("SELECT DISTINCT category FROM entries WHERE kind='pro
   catInsert.run(r.category,max+10);
  }
 }
+// Training and certifications are one section; seeded or older training rows move into it.
+db.exec("DELETE FROM entries WHERE kind='training' AND slug IN (SELECT slug FROM entries WHERE kind='certification') AND id NOT IN (SELECT entry_id FROM entry_files)");
+db.exec("UPDATE entries SET slug=slug||'-'||id WHERE kind='training' AND slug IN (SELECT slug FROM entries WHERE kind='certification')");
+db.exec("UPDATE entries SET kind='certification' WHERE kind='training'");
 {const eco=require('./portfolio-ecosystem');
  if(recordOnly)for(const [host] of eco.products)seeded.add('project:febro-'+host);
  db.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES ('_seeded_entries',?)").run(JSON.stringify([...seeded]));
