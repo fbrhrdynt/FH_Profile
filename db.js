@@ -142,7 +142,14 @@ const setDefault=db.prepare('INSERT OR IGNORE INTO settings (key,value) VALUES (
 for (const [k,v] of Object.entries(seedSettings)) setDefault.run(k,v);
 const insert=db.prepare(`INSERT OR IGNORE INTO entries(kind,slug,title,subtitle,description,body,tags,category,company,year,period,url,featured,enabled)
  VALUES(@kind,@slug,@title,@subtitle,@description,@body,@tags,@category,@company,@year,@period,@url,@featured,@enabled)`);
-function add(kind,slug,title,description,opts={}) {insert.run({kind,slug,title,description,subtitle:opts.subtitle||'',body:opts.body||'',tags:opts.tags||'',category:opts.category||'',company:opts.company||'',year:opts.year||'',period:opts.period||'',url:opts.url||'',featured:opts.featured?1:0,enabled:opts.enabled===false?0:1});}
+// Starter entries are seeded once. A slug the owner deleted later must not come back on the next
+// restart, so every seeded kind:slug is remembered in settings._seeded_entries. The first time this
+// runs on an existing site, everything is only recorded, never inserted.
+const seededRow=db.prepare("SELECT value FROM settings WHERE key='_seeded_entries'").get();
+const freshInstall=!db.prepare('SELECT 1 FROM entries LIMIT 1').get();
+let seeded;try{seeded=new Set(seededRow?JSON.parse(seededRow.value):[]);}catch{seeded=new Set();}
+const recordOnly=!seededRow&&!freshInstall;
+function add(kind,slug,title,description,opts={}) {const key=kind+':'+slug;if(seeded.has(key))return;seeded.add(key);if(recordOnly)return;insert.run({kind,slug,title,description,subtitle:opts.subtitle||'',body:opts.body||'',tags:opts.tags||'',category:opts.category||'',company:opts.company||'',year:opts.year||'',period:opts.period||'',url:opts.url||'',featured:opts.featured?1:0,enabled:opts.enabled===false?0:1});}
 // Starter content is sourced from the site owner's previously described projects and experience.
 add('project','logisource-digital','LogiSource Digital','A growing collection of operational software, digital products and tools developed under the LogiSource Digital brand.',{category:'Product ecosystem',tags:'Node.js,Web Apps,Automation',year:'2026',featured:true,url:'https://logisourcedigital.web.id'});
 add('project','dwm','DWM — Drilling Waste Management','A modern operations reporting system with project assignment, reporting workflows, asset management, validation and PDF output.',{category:'Industrial software',tags:'Node.js,SQLite,Reports',year:'2026',featured:true,url:'https://dwm.logisourcedigital.web.id'});
@@ -231,7 +238,10 @@ for(const r of db.prepare("SELECT DISTINCT category FROM entries WHERE kind='pro
   catInsert.run(r.category,max+10);
  }
 }
-require('./portfolio-ecosystem').addEcosystemProjects(db);
+{const eco=require('./portfolio-ecosystem');
+ if(recordOnly)for(const [host] of eco.products)seeded.add('project:febro-'+host);
+ db.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES ('_seeded_entries',?)").run(JSON.stringify([...seeded]));
+ eco.addEcosystemProjects(db);}
 const getSettings=()=>Object.fromEntries(db.prepare('SELECT key,value FROM settings').all().map(x=>[x.key,x.value]));
 const entries=(kind,enabled=true)=>db.prepare('SELECT * FROM entries WHERE kind=?'+(enabled?' AND enabled=1':'')+(['experience','education','certification','training','achievement','organization','assignment'].includes(kind)?' ORDER BY year DESC, id DESC':kind==='tool'?" ORDER BY CASE category WHEN 'Network' THEN 1 WHEN 'Server' THEN 2 WHEN 'DevOps' THEN 3 WHEN 'Security' THEN 4 ELSE 5 END, id ASC":' ORDER BY featured DESC, id DESC')).all(kind);
 const getEntry=(kind,slug)=>db.prepare('SELECT * FROM entries WHERE kind=? AND slug=?').get(kind,slug);
