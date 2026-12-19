@@ -32,14 +32,14 @@ function safeUrl(v){try{const u=new URL(String(v));return ['https:','http:','mai
 function linkout(url,label,cls=''){const u=safeUrl(url);return u?`<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${label}</a>`:'';}
 function siteHeader(site,active='Home'){
  const nav=Object.entries(routeNames).map(([href,title])=>`<a href="${href}" class="nav-link ${active===title?'active':''}" ${active===title?'aria-current="page"':''}>${title}</a>`).join('');
- return `<header class="site-header"><div class="nav-shell"><a href="/" class="brand" aria-label="Febro Herdyanto homepage"><span class="brand-mark">fh</span><span class="brand-path">~/febro</span></a><nav class="main-nav" id="main-nav" aria-label="Main navigation">${nav}</nav><div class="nav-actions"><button class="icon-button search-launch" type="button" aria-label="Search the site">${icon('search',16)}<span class="kbd">⌘ K</span></button><button class="icon-button theme-toggle" type="button" aria-label="Toggle color theme"><span class="theme-moon">${icon('moon',16)}</span><span class="theme-sun">${icon('sun',16)}</span></button><button class="icon-button menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">${icon('menu',18)}</button></div></div></header>`;
+ return `<header class="site-header"><div class="nav-shell"><a href="/" class="brand" aria-label="Febro Herdyanto homepage"><span class="brand-face" aria-hidden="true"><img src="/febro-chibi.webp" alt="" width="381" height="678"></span><span class="brand-name">febro<b>.id</b></span></a><nav class="main-nav" id="main-nav" aria-label="Main navigation">${nav}</nav><div class="nav-actions"><button class="icon-button search-launch" type="button" aria-label="Search the site">${icon('search',16)}<span class="kbd">⌘ K</span></button><button class="icon-button theme-toggle" type="button" aria-label="Toggle color theme"><span class="theme-moon">${icon('moon',16)}</span><span class="theme-sun">${icon('sun',16)}</span></button><button class="icon-button menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">${icon('menu',18)}</button></div></div></header>`;
 }
-function footer(site){return `<footer class="site-footer"><div class="footer-container"><div class="footer-top"><div><a class="brand" href="/"><span class="brand-mark">fh</span><span class="brand-path">~/febro</span></a><p>${esc(site.site_tagline)}<br>Writing about practical technology and projects.</p></div><div><span class="footer-title">pages</span><div class="footer-links"><a href="/">Home</a><a href="/posts">Blog</a><a href="/portfolio">Portfolio</a><a href="/tools">Tools</a><a href="/cv">CV</a><a href="/contact">Contact</a></div></div><div><span class="footer-title">connect</span><div class="footer-social">${linkout(site.github,icon('github'),'social-button')}${site.linkedin?linkout(site.linkedin,'in','social-button'):''}<a class="social-button" href="mailto:${esc(site.email)}" aria-label="Email">${icon('mail')}</a></div></div></div></div><div class="footer-credit"><div class="footer-container"><span>© ${new Date().getFullYear()} ${esc(site.site_name)} · all systems normal</span><span>${esc(site.footer_note)}</span></div></div></footer>`;}
+function footer(site){return `<footer class="site-footer"><div class="footer-container"><div class="footer-top"><div><a class="brand" href="/"><span class="brand-face" aria-hidden="true"><img src="/febro-chibi.webp" alt="" width="381" height="678" loading="lazy"></span><span class="brand-name">febro<b>.id</b></span></a><p>${esc(site.site_tagline)}<br>Writing about practical technology and projects.</p></div><div><span class="footer-title">pages</span><div class="footer-links"><a href="/">Home</a><a href="/posts">Blog</a><a href="/portfolio">Portfolio</a><a href="/tools">Tools</a><a href="/cv">CV</a><a href="/contact">Contact</a></div></div><div><span class="footer-title">connect</span><div class="footer-social">${linkout(site.github,icon('github'),'social-button')}${site.linkedin?linkout(site.linkedin,'in','social-button'):''}<a class="social-button" href="mailto:${esc(site.email)}" aria-label="Email">${icon('mail')}</a></div></div></div></div><div class="footer-credit"><div class="footer-container"><span>© ${new Date().getFullYear()} ${esc(site.site_name)}</span><span>${esc(site.footer_note)}</span></div></div></footer>`;}
 function page({site,title='',desc='',body='',active='',pathName='/',hero=false,robots='',extraHead=''}){
  const pageTitle=title?`${title} — ${site.site_name}`:`${site.site_name} — ${site.site_tagline}`;
  const description=desc||site.hero_description;const canonical=safeUrl((site.website||'https://febro.id').replace(/\/$/,'')+pathName);
  const structured=JSON.stringify({'@context':'https://schema.org','@type':'Person',name:site.site_name,url:site.website,description:site.hero_description}).replace(/</g,'\\u003c');
- return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070d"><meta name="view-transition" content="same-origin"><meta name="description" content="${esc(description)}"><title>${esc(pageTitle)}</title><link rel="canonical" href="${esc(canonical)}"><meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:url" content="${esc(canonical)}">${robots?`<meta name="robots" content="${esc(robots)}">`:''}<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/app.css?v=1.4.1"><link rel="stylesheet" href="/site.css?v=3.0.1"><script>try{document.documentElement.dataset.theme=localStorage.getItem('fh-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script><script type="application/ld+json">${structured}</script>${extraHead}</head><body>${siteHeader(site,active)}${hero?'<canvas id="particle-canvas" aria-hidden="true"></canvas>':''}<div class="site-wrapper">${body}</div>${footer(site)}<div class="search-overlay" id="search-overlay" aria-hidden="true"><div class="search-dialog" role="dialog" aria-label="Search website" aria-modal="true"><div class="search-dialog-head">${icon('search',18)}<input id="global-search" type="search" placeholder="Search posts, projects, tools, pages..." aria-label="Search all content" autocomplete="off"><button class="key-hint" id="search-close">ESC</button></div><div class="search-results" id="search-results"></div><div class="search-dialog-foot">Use ↑ ↓ to navigate · Enter to open · ESC to close</div></div></div><script src="/app.js?v=1.4.1" defer></script><script src="/site.js?v=3.0.1" defer></script></body></html>`;
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f1e8"><meta name="view-transition" content="same-origin"><meta name="description" content="${esc(description)}"><title>${esc(pageTitle)}</title><link rel="canonical" href="${esc(canonical)}"><meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:url" content="${esc(canonical)}">${robots?`<meta name="robots" content="${esc(robots)}">`:''}<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/app.css?v=1.4.1"><link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css?v=4.0.0"><script>try{document.documentElement.dataset.theme=localStorage.getItem('fh-theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script><script type="application/ld+json">${structured}</script>${extraHead}</head><body>${siteHeader(site,active)}${hero?'<canvas id="particle-canvas" aria-hidden="true"></canvas>':''}<div class="site-wrapper">${body}</div>${footer(site)}<div class="search-overlay" id="search-overlay" aria-hidden="true"><div class="search-dialog" role="dialog" aria-label="Search website" aria-modal="true"><div class="search-dialog-head">${icon('search',18)}<input id="global-search" type="search" placeholder="Search posts, projects, tools, pages..." aria-label="Search all content" autocomplete="off"><button class="key-hint" id="search-close">ESC</button></div><div class="search-results" id="search-results"></div><div class="search-dialog-foot">Use ↑ ↓ to navigate · Enter to open · ESC to close</div></div></div><script src="/app.js?v=1.4.1" defer></script><script src="/site.js?v=4.0.0" defer></script></body></html>`;
 }
 function titleBlock(eyebrow,title,desc){return `<div class="page-heading"><div class="eyebrow">// ${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div>`;}
 function sectionHead(label,title,url){return `<div class="section-head"><div><div class="eyebrow">// ${esc(label)}</div><h2>${esc(title)}</h2></div><a href="${url}" class="section-more">all ${icon('arrow',11)}</a></div>`;}
@@ -62,59 +62,88 @@ function skillMarquee(site){const items=skillGroups(site).flatMap(([group,list])
 function firstSentences(text,max=220){const parts=String(text||'').match(/[^.!?]+[.!?]+/g)||[String(text||'')];let out='';for(const s of parts){if((out+s).length>max&&out)break;out+=s;}return out.trim();}
 function home(site){
  const all=entries('project'),featured=all.filter(x=>x.featured),picks=(featured.length>=5?featured:[...featured,...all.filter(x=>!x.featured)]).slice(0,5);
- const posts=entries('post').slice(0,3),tools=visibleTools(),experience=entries('experience').slice(0,4),assignments=entries('assignment').length,certs=entries('certification').length+entries('training').length;
- const name=String(site.site_name||'').trim(),[first,...rest]=name.split(/\s+/);
+ const posts=entries('post').slice(0,3),tools=visibleTools(),experience=entries('experience').slice(0,4),assignments=entries('assignment').length;
+ const name=String(site.site_name||'').trim(),first=name.split(/\s+/)[0]||name;
  const roles=String(site.hero_roles||'').split('|').map(s=>s.trim()).filter(Boolean);
  const years=String(site.years_label||'8+');
- const groupIcons=['shield','cpu','code','terminal','folder','check'];
- const stats=[[years,'Years in the field','experience across workshop & rig-site work'],[String(all.length),'Projects','from field tooling to web platforms'],[String(assignments||experience.length),'Field assignments','rig-site & customer deployments'],[String(tools.length),'Free tools','IT & electrical calculators']];
- const projectTile=(p,i)=>{const href=projectLink(p),tag=href?'a':'article',ext=accessMode(p)==='external';
-  return `<${tag} class="v3-work ${i===0?'v3-work-lead':''}" ${href?`href="${esc(href)}"`:`aria-label="${esc(p.title)}, overview only"`} ${ext?'target="_blank" rel="noopener noreferrer"':''} data-tilt>
-   <div class="v3-work-top"><span class="v3-work-num">${String(i+1).padStart(2,'0')}</span><span class="v3-chip">${esc(p.category||'Project')}</span><span class="v3-year">${esc(p.year||'')}</span></div>
-   <h3>${esc(p.title)}</h3>${p.company?`<div class="v3-work-co">${esc(p.company)}</div>`:''}<p>${esc(p.description)}</p>
-   <div class="v3-tags">${String(p.tags||'').split(',').map(t=>t.trim()).filter(Boolean).slice(0,5).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
-   <span class="v3-work-go">${href?(ext?'Live preview':'Open case')+' '+icon(ext?'external':'arrow',14):'Summary only'}</span></${tag}>`;};
- return `<main class="v3-home">
- <section class="v3-hero" data-hero>
-  <div class="v3-grid-floor" aria-hidden="true"></div>
-  <div class="v3-hero-inner">
-   <div class="v3-hero-copy">
-    <p class="v3-status" data-enter><span class="v3-pulse"></span><span>${esc(site.availability||'Available')}</span>${site.location?`<span class="v3-loc"><span class="v3-sep">/</span> ${esc(site.location)}</span>`:''}</p>
-    <h1 class="v3-name" aria-label="${esc(name)}"><span class="v3-line" data-split>${esc(first||name)}</span>${rest.length?`<span class="v3-line v3-line-2" data-split>${esc(rest.join(' '))}</span>`:''}</h1>
-    <p class="v3-roles" data-enter aria-label="${esc(roles.join(', '))}"><span class="v3-prompt">&gt;_</span><span data-typer="${esc(JSON.stringify(roles))}" aria-hidden="true">${esc(roles[0]||'')}</span><span class="v3-caret" aria-hidden="true"></span></p>
-    <p class="v3-lede" data-enter>${esc(firstSentences(site.hero_description))}</p>
-    <div class="v3-actions" data-enter>
-     <a href="/cv" class="v3-btn v3-btn-primary" data-magnetic>View CV ${icon('arrow',16)}</a>
-     <a href="/contact" class="v3-btn" data-magnetic>Get in touch</a>
-     ${linkout(site.github,icon('github',16)+'<span>GitHub</span>','v3-btn v3-btn-ghost')}
+ const groups=skillGroups(site);
+ const stickers=groups.map(([,list])=>list[0]).filter(Boolean).slice(0,4);
+ const tagsOf=p=>String(p.tags||'').split(',').map(t=>t.trim()).filter(Boolean).slice(0,4);
+ const stats=[[years,'years in workshop and field work'],[String(all.length),'projects, from field tooling to web platforms'],[String(assignments||experience.length),'field assignments and deployments'],[String(tools.length),'free IT and electrical calculators']];
+ const tones=['sun','tag','sky','leaf','sun'];
+ const workCard=(p,i)=>{const href=projectLink(p),ext=accessMode(p)==='external';
+  const action=href?`<a class="h4-work-go" href="${esc(href)}" ${ext?'target="_blank" rel="noopener noreferrer"':''}>${ext?'Live preview':'Read the case'} ${icon(ext?'external':'arrow',16)}</a>`:'<span class="h4-work-go is-quiet">Summary only</span>';
+  return `<li class="h4-work" style="--i:${i}"><article class="h4-work-card tone-${tones[i%tones.length]}" aria-label="${esc(p.title)}">
+   <div class="h4-work-meta"><span class="h4-sticker">${esc(p.category||'Project')}</span><span class="h4-year">${esc(p.year||'')}</span></div>
+   <h3>${esc(p.title)}</h3>${p.company?`<p class="h4-work-co">${esc(p.company)}</p>`:''}
+   <p class="h4-work-desc">${esc(p.description)}</p>
+   <div class="h4-work-foot"><ul class="h4-tags">${tagsOf(p).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${action}</div>
+  </article></li>`;};
+ const lines=[`For ${years} years I've kept oilfield equipment ready to work:`,`solids control, MPD and cementing units,`,`Siemens PLC and HMI panels.`,`Along the way I started writing`,`the software my team was missing.`];
+ return `<main class="h4-home">
+ <section class="h4-hero" data-hero>
+  <div class="h4-wrap h4-hero-grid">
+   <div class="h4-hero-copy">
+    <p class="h4-hello" data-in style="--d:0"><span class="h4-dot" aria-hidden="true"></span>${esc(site.availability||'Available')}${site.location?` · ${esc(site.location)}`:''}</p>
+    <h1 class="h4-title" aria-label="Hi, I'm ${esc(first)}"><span class="h4-mask"><span data-in style="--d:1">Hi, I'm</span></span> <span class="h4-mask"><span data-in style="--d:2" class="h4-name">${esc(first)}.</span></span></h1>
+    <p class="h4-sub" data-in style="--d:3">I keep oilfield equipment running, and I build the software that keeps track of it.</p>
+    <p class="h4-lede" data-in style="--d:4">${esc(roles.join(' · '))}</p>
+    <div class="h4-actions" data-in style="--d:5">
+     <a href="/cv" class="h4-btn h4-btn-primary">View my CV ${icon('arrow',16)}</a>
+     <a href="/contact" class="h4-btn">Get in touch</a>
     </div>
    </div>
-   <div class="v3-console" data-enter data-parallax="0.06">
-    <div class="v3-console-bar"><i></i><i></i><i></i><span>profile.sys</span><span class="v3-live">LIVE</span></div>
-    <div class="v3-portrait">${avatar(site)}<span class="v3-scan" aria-hidden="true"></span><span class="v3-bracket tl"></span><span class="v3-bracket tr"></span><span class="v3-bracket bl"></span><span class="v3-bracket br"></span></div>
-    <dl class="v3-readout">
-     <div><dt>role</dt><dd>${esc(roles[0]||site.site_tagline||'')}</dd></div>
-     <div><dt>base</dt><dd>${esc(site.location||'—')}</dd></div>
-     <div><dt>uptime</dt><dd><b data-count="${esc(years)}">${esc(years)}</b> yrs</dd></div>
-     <div><dt>status</dt><dd class="v3-ok">${esc(site.availability||'Available')}</dd></div>
-    </dl>
-    <div class="v3-meter" aria-hidden="true">${Array.from({length:24},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div>
+   <div class="h4-stage" data-stage aria-hidden="true">
+    <div class="h4-card-wrap" data-card>
+     <div class="h4-card">
+      <img class="h4-me" src="/febro-chibi.webp" alt="" width="381" height="678" fetchpriority="high">
+     </div>
+     <span class="h4-tag">That's me <svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1v9M2.5 6.5 6 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </div>
+    ${stickers.map((s,i)=>`<span class="h4-float f${i}" data-depth="${[0.6,1,0.8,1.2][i]}"><span>${esc(s)}</span></span>`).join('')}
    </div>
   </div>
-  <a class="v3-scroll" href="#v3-numbers" aria-label="Scroll down"><span></span>scroll</a>
+  <a class="h4-scroll" href="#about" aria-label="Scroll to about"><span></span></a>
  </section>
- ${skillMarquee(site)}
- <section class="v3-numbers" id="v3-numbers"><div class="v3-wrap v3-numbers-grid">${stats.map(([n,l,d])=>`<div class="v3-number" data-reveal><strong data-count="${esc(n)}">${esc(n)}</strong><span>${esc(l)}</span><small>${esc(d)}</small></div>`).join('')}</div></section>
- <section class="v3-statement"><div class="v3-wrap"><p class="v3-kicker" data-reveal>// about</p><p class="v3-lit" data-lit>${esc(site.hero_description)}</p></div></section>
- ${skillGroups(site).length?`<section class="v3-section"><div class="v3-wrap"><header class="v3-head" data-reveal><p class="v3-kicker">// toolbox</p><h2>Where I work best</h2><p>From the workshop floor to the server room — the skills I reach for most.</p></header>
-  <div class="v3-skills">${skillGroups(site).map(([group,list],i)=>`<article class="v3-skill" data-reveal data-tilt><span class="v3-skill-icon">${icon(groupIcons[i%groupIcons.length],20)}</span><h3>${esc(group)}</h3><ul>${list.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></article>`).join('')}</div></div></section>`:''}
- <section class="v3-section"><div class="v3-wrap"><header class="v3-head v3-head-row" data-reveal><div><p class="v3-kicker">// selected work</p><h2>Built for real operations</h2></div><a class="v3-link" href="/portfolio">All ${all.length} projects ${icon('arrow',14)}</a></header>
-  <div class="v3-works">${picks.map(projectTile).join('')}</div></div></section>
- ${experience.length?`<section class="v3-section"><div class="v3-wrap v3-career"><header class="v3-head" data-reveal><p class="v3-kicker">// career path</p><h2>From the workshop up</h2><p>Hands-on maintenance experience that shapes every tool I build.</p><a class="v3-link" href="/cv">Full CV ${icon('arrow',14)}</a></header>
-  <ol class="v3-timeline" data-timeline>${experience.map(x=>`<li data-reveal><span class="v3-dot"></span><div class="v3-period">${esc(x.period||x.year)}</div><h3>${esc(x.title)}</h3><div class="v3-company">${esc(x.company)}</div><p>${esc(x.description)}</p></li>`).join('')}</ol></div></section>`:''}
- ${posts.length?`<section class="v3-section"><div class="v3-wrap"><header class="v3-head v3-head-row" data-reveal><div><p class="v3-kicker">// writing</p><h2>Notes from the field</h2></div><a class="v3-link" href="/posts">All posts ${icon('arrow',14)}</a></header>
-  <div class="v3-posts">${posts.map(p=>`<a class="v3-post" href="/posts/${esc(p.slug)}" data-reveal><span class="v3-post-meta">${esc(p.category||'Writing')} · ${esc(p.year||'')} · ${Math.max(2,Math.ceil((p.body||p.description).split(/\s+/).length/220))} min</span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p><span class="v3-post-go">${icon('arrow',16)}</span></a>`).join('')}</div></div></section>`:''}
- <section class="v3-cta"><div class="v3-wrap" data-reveal><p class="v3-kicker">// next step</p><h2 data-split>Let's build something reliable.</h2><p>Field equipment, maintenance workflows, or the software around them — I'd like to hear about it.</p><div class="v3-actions"><a href="/contact" class="v3-btn v3-btn-primary" data-magnetic>Start a conversation ${icon('arrow',16)}</a><a href="mailto:${esc(site.email)}" class="v3-btn">${icon('mail',16)} ${esc(site.email)}</a></div></div></section>
+
+ <section class="h4-about" id="about">
+  <div class="h4-wrap">
+   <p class="h4-label" data-rv>About</p>
+   <p class="h4-lines" aria-label="${esc(lines.join(' '))}">${lines.map((l,i)=>`<span class="h4-mask" aria-hidden="true"><span data-line style="--i:${i}">${esc(l)}</span></span>`).join(' ')}</p>
+   <dl class="h4-stats">${stats.map(([n,l],i)=>`<div data-rv style="--d:${i}"><dt>${esc(l)}</dt><dd><span data-count="${esc(n)}">${esc(n)}</span></dd></div>`).join('')}</dl>
+  </div>
+ </section>
+
+ ${groups.length?`<section class="h4-skills"><div class="h4-wrap">
+  <header class="h4-head" data-rv><h2>Where I work best</h2><p>From the workshop floor to the server room, the skills I reach for most.</p></header>
+  <div class="h4-sheets">${groups.map(([group,list],g)=>`<article class="h4-sheet" data-sheet style="--g:${g}"><h3>${esc(group.replace(/^./,c=>c.toUpperCase()))}</h3><ul>${list.map((s,i)=>`<li style="--i:${i};--r:${((i*37+g*13)%7)-3}deg">${esc(s)}</li>`).join('')}</ul></article>`).join('')}</div>
+ </div></section>`:''}
+
+ <section class="h4-works" id="work"><div class="h4-wrap">
+  <header class="h4-head h4-head-row" data-rv><div><h2>Selected work</h2><p>Tools built for real operations, some for employers and clients, some on my own time.</p></div><a class="h4-link" href="/portfolio">All ${all.length} projects ${icon('arrow',14)}</a></header>
+  <ol class="h4-stack" data-stack>${picks.map(workCard).join('')}</ol>
+ </div></section>
+
+ ${experience.length?`<section class="h4-career"><div class="h4-wrap h4-career-grid">
+  <header class="h4-head h4-career-head" data-rv><h2>From the workshop up</h2><p>Hands-on maintenance work that shapes every tool I build.</p><a class="h4-link" href="/cv">Full CV ${icon('arrow',14)}</a></header>
+  <ol class="h4-timeline" data-timeline><span class="h4-rail" aria-hidden="true"><i></i></span>${experience.map(x=>`<li data-rv><span class="h4-period">${esc(x.period||x.year)}</span><h3>${esc(x.title)}</h3><p class="h4-company">${esc(x.company)}</p>${x.description?`<p>${esc(x.description)}</p>`:''}</li>`).join('')}</ol>
+ </div></section>`:''}
+
+ ${posts.length?`<section class="h4-writing"><div class="h4-wrap">
+  <header class="h4-head h4-head-row" data-rv><div><h2>Notes from the field</h2></div><a class="h4-link" href="/posts">All posts ${icon('arrow',14)}</a></header>
+  <div class="h4-posts">${posts.map((p,i)=>`<a class="h4-post" href="/posts/${esc(p.slug)}" data-rv style="--d:${i}"><span class="h4-post-meta">${esc(p.category||'Writing')} · ${esc(p.year||'')} · ${Math.max(2,Math.ceil((p.body||p.description).split(/\s+/).length/220))} min read</span><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p><span class="h4-post-go">${icon('arrow',18)}</span></a>`).join('')}</div>
+ </div></section>`:''}
+
+ <section class="h4-cta"><div class="h4-wrap">
+  <div class="h4-cta-card" data-cta>
+   <div class="h4-cta-copy">
+    <h2 data-rv>Let's build something reliable</h2>
+    <p data-rv style="--d:1">Field equipment, maintenance workflows, or the software around them. I'd like to hear about it.</p>
+    <div class="h4-actions" data-rv style="--d:2"><a href="/contact" class="h4-btn h4-btn-sun">Start a conversation ${icon('arrow',16)}</a><a href="mailto:${esc(site.email)}" class="h4-btn h4-btn-ghost">${icon('mail',16)} ${esc(site.email)}</a></div>
+   </div>
+   <div class="h4-peek" aria-hidden="true"><img src="/febro-chibi.webp" alt="" width="381" height="678" loading="lazy"></div>
+  </div>
+ </div></section>
 </main>`;}
 function postsPage(){const items=entries('post'),cats=[...new Set(items.map(p=>p.category))];return `<main class="inner-page content-width">${titleBlock(`${items.length} posts`,'Blog','Notes about maintenance, digital tools, software development, and practical technology.')}<div class="filter-tools"><label class="filter-input">${icon('search',16)}<input id="collection-search" type="search" placeholder="Search posts..." aria-label="Search blog posts"></label><div class="segmented" id="sort-posts"><button class="selected" data-sort="newest">Newest</button><button data-sort="oldest">Oldest</button><button data-sort="popular">Popular</button></div></div><div class="filter-chips" id="collection-categories"><button class="active" data-category="all">All <span>${items.length}</span></button>${cats.map(cat=>`<button data-category="${esc(cat)}">${esc(cat)} <span>${items.filter(p=>p.category===cat).length}</span></button>`).join('')}</div><div class="post-list" id="filter-collection">${items.map(x=>`<div data-title="${esc([x.title,x.description,x.tags].join(' ').toLowerCase())}" data-category="${esc(x.category)}" data-id="${x.id}" data-views="${x.views}">${postCard(x)}</div>`).join('')}</div><p class="empty-state" id="filter-empty" hidden>No matching posts found.</p></main>`;}
 function portfolioPage(){const items=entries('project'),groups=getCategories();let globalIndex=0;
@@ -166,8 +195,8 @@ function newSession(req,res,adminId){const token=crypto.randomBytes(32).toString
 const csrfValid=(auth,fields)=>Boolean(auth&&fields&&fields._csrf&&crypto.timingSafeEqual(Buffer.from(String(fields._csrf).padEnd(48).slice(0,48)),Buffer.from(auth.csrf.padEnd(48).slice(0,48)))&&fields._csrf===auth.csrf);
 const loginAttempts=new Map();
 function loginPage(error=''){const count=db.prepare('SELECT COUNT(*) AS n FROM admins').get().n;return adminShell(`<div class="eyebrow">// admin access</div><h1>Welcome back.</h1><p>Sign in to manage your personal website.</p>${error?`<div class="admin-error">${esc(error)}</div>`:''}${count===0?'<div class="admin-help">No admin exists yet. Create one on your VPS with <code>npm run admin:create -- --email you@example.com</code></div>':''}<form action="/admin/login" method="post" class="login-form"><label class="form-field"><span>Email</span><input type="email" name="email" placeholder="you@example.com" autocomplete="username" required></label><label class="form-field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label><button class="button primary" type="submit">Sign in ${icon('arrow',15)}</button></form><a class="back-link" href="/">← Return to website</a>`, 'Login',null);}
-const MIME={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpeg':'image/jpeg','.jpg':'image/jpeg','.webp':'image/webp','.txt':'text/plain; charset=utf-8'};
-function staticFile(pathname,res){if(!/^\/(app\.css|app\.js|site\.css|site\.js|admin-datatable\.js|admin-table-fix\.css|cv-management\.js|favicon\.svg|uploads\/[a-z0-9._-]+)$/.test(pathname))return false;const file=path.join(ROOT,pathname);if(!file.startsWith(ROOT+path.sep))return false;try{const stats=fs.statSync(file);if(!stats.isFile()||stats.size>5_000_000)return false;return send(res,200,fs.readFileSync(file),MIME[path.extname(file)]||'application/octet-stream',{'Cache-Control':pathname.startsWith('/uploads/')?'public, max-age=86400':'no-cache, must-revalidate'}),true;}catch{return false;}}
+const MIME={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpeg':'image/jpeg','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
+function staticFile(pathname,res){if(!/^\/(app\.css|app\.js|site\.css|site\.js|admin-datatable\.js|admin-table-fix\.css|cv-management\.js|favicon\.svg|febro-chibi\.(?:webp|png)|fonts\/[a-z0-9-]+\.woff2|uploads\/[a-z0-9._-]+)$/.test(pathname))return false;const file=path.join(ROOT,pathname);if(!file.startsWith(ROOT+path.sep))return false;try{const stats=fs.statSync(file);if(!stats.isFile()||stats.size>5_000_000)return false;return send(res,200,fs.readFileSync(file),MIME[path.extname(file)]||'application/octet-stream',{'Cache-Control':pathname.startsWith('/uploads/')||pathname.startsWith('/fonts/')||pathname.startsWith('/febro-chibi')?'public, max-age=86400':'no-cache, must-revalidate'}),true;}catch{return false;}}
 function saveAvatar(data){
  if(!data)return null;
  const m=/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(data);
@@ -315,7 +344,7 @@ async function main(req,res){const url=new URL(req.url,'http://localhost'),pathn
  if(method!=='GET'&&method!=='HEAD')return send(res,405,'Method not allowed');
  const match=pathname.match(/^\/(posts|portfolio)\/([a-z0-9-]+)$/);
  if(match){const kind={posts:'post',portfolio:'project',automation:'automation',tools:'tool'}[match[1]];const item=getEntry(kind,match[2]);if(!item||!item.enabled||(kind==='project'&&accessMode(item)!=='detail'))return send(res,404,page({site,title:'Not found',body:'<main class="inner-page content-width"><h1>Page not found</h1><p>The requested content is not available.</p><a class="button primary" href="/">Back home</a></main>',robots:'noindex'}));return send(res,200,page({site,title:item.title,desc:item.description,body:kind==='tool'?toolDetail(site,item):detailPage(site,item,kind),active:({post:'Posts',project:'Portfolio',automation:'Automation',tool:'Tools'})[kind],pathName:pathname}));}
- const routes={ '/':()=>({body:home(site),active:'Home',hero:true}),'/posts':()=>({body:postsPage(),active:'Posts',title:'Blog'}),'/portfolio':()=>({body:portfolioPage(),active:'Portfolio',title:'Portfolio'}),'/tools':()=>({body:toolsPage(),active:'Tools',title:'Tools'}),'/about':()=>({body:aboutPage(site),active:'About',title:'About'}),'/cv':()=>({body:cvPage(site),active:'CV',title:'CV'}),'/contact':()=>({body:contactPage(site),active:'Contact',title:'Contact'})};
+ const routes={ '/':()=>({body:home(site),active:'Home'}),'/posts':()=>({body:postsPage(),active:'Posts',title:'Blog'}),'/portfolio':()=>({body:portfolioPage(),active:'Portfolio',title:'Portfolio'}),'/tools':()=>({body:toolsPage(),active:'Tools',title:'Tools'}),'/about':()=>({body:aboutPage(site),active:'About',title:'About'}),'/cv':()=>({body:cvPage(site),active:'CV',title:'CV'}),'/contact':()=>({body:contactPage(site),active:'Contact',title:'Contact'})};
  if(routes[pathname])return send(res,200,page({site,...routes[pathname](),pathName:pathname}));
  return notFound(res,site);
 }
