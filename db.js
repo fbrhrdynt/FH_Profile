@@ -58,6 +58,11 @@ try{for(const column of ['grant_preview','grant_download']){
 // Backward-compatible v1.3 migrations. Existing content, uploads and admin sessions remain intact.
 const cols=db.prepare('PRAGMA table_info(entries)').all().map(c=>c.name);
 if(!cols.includes('access_mode'))db.exec("ALTER TABLE entries ADD COLUMN access_mode TEXT NOT NULL DEFAULT 'view_only'");
+// Structured CV dates (see dates.js). Existing free-text periods are parsed once into the new columns.
+if(!cols.includes('start_date'))db.exec("ALTER TABLE entries ADD COLUMN start_date TEXT NOT NULL DEFAULT ''");
+if(!cols.includes('end_date'))db.exec("ALTER TABLE entries ADD COLUMN end_date TEXT NOT NULL DEFAULT ''");
+{const dates=require('./dates');const set=db.prepare('UPDATE entries SET start_date=?,end_date=? WHERE id=?');
+ for(const r of db.prepare("SELECT id,kind,period,year FROM entries WHERE start_date=''").all()){if(!dates.dateMode(r.kind))continue;const d=dates.parseLegacy(r.period,r.year);if(d)set.run(d.start,dates.dateMode(r.kind)==='range'?d.end:'',r.id);}}
 db.exec(`CREATE TABLE IF NOT EXISTS cv_requests (
  id INTEGER PRIMARY KEY AUTOINCREMENT,
  name TEXT NOT NULL,email TEXT NOT NULL,company TEXT NOT NULL,message TEXT NOT NULL DEFAULT '',

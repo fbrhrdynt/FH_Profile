@@ -4,6 +4,7 @@
 // Only reachable through one-integration.js after HMAC verification.
 const crypto=require('node:crypto');
 const {Readable}=require('node:stream');
+const dates=require('./dates');
 
 // Admin routes Febro One may call. Login/logout and HTML pages are not exposed.
 const WRITE_ROUTES=[
@@ -27,7 +28,7 @@ function capture(){
   on(){return this;},once(){return this;},emit(){return false;},destroy(){}};
 }
 
-function setup({db,dispatch,ONE_AUTH,adminKinds,entryFields,profileFields,getSettings,getCategories,cvConfig}){
+function setup({db,dispatch,ONE_AUTH,adminKinds,entryFields,profileFields,getSettings,getCategories,cvConfig,derived=()=>({})}){
  const reply=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
  const admin=()=>db.prepare('SELECT id,email FROM admins ORDER BY id LIMIT 1').get();
  // Form writes: inject the per-call CSRF token, run the real handler, translate redirect/HTML into JSON.
@@ -75,14 +76,14 @@ function setup({db,dispatch,ONE_AUTH,adminKinds,entryFields,profileFields,getSet
   return dispatch(req,res);
  }
 
- const entryView=e=>({id:e.id,kind:e.kind,title:e.title,slug:e.slug,subtitle:e.subtitle,description:e.description,body:e.body,category:e.category,tags:e.tags,company:e.company,year:e.year,period:e.period,url:e.url,enabled:!!e.enabled,featured:!!e.featured,accessMode:e.access_mode||'',views:e.views||0,createdAt:e.created_at,updatedAt:e.updated_at});
+ const entryView=e=>({id:e.id,kind:e.kind,title:e.title,slug:e.slug,subtitle:e.subtitle,description:e.description,body:e.body,category:e.category,tags:e.tags,company:e.company,year:e.year,period:e.period,url:e.url,startDate:e.start_date||'',endDate:e.end_date||'',enabled:!!e.enabled,featured:!!e.featured,accessMode:e.access_mode||'',views:e.views||0,createdAt:e.created_at,updatedAt:e.updated_at});
  const fileView=f=>({id:f.id,entryId:f.entry_id,role:f.role,name:f.original_name,mime:f.mime_type,size:f.byte_size,caption:f.caption||'',visibility:f.visibility,requestable:!!f.requestable,allowPreview:!!f.allow_preview,allowDownload:!!f.allow_download,sortOrder:f.sort_order,createdAt:f.created_at});
  const siteUrl=()=>String(getSettings().website||'https://febro.id').replace(/\/$/,'');
 
  async function handle(req,res,url,route,raw,actor){
   const method=req.method;
   try{
-   if(method==='GET'&&route==='/meta')return reply(res,200,{kinds:adminKinds,entryFields:entryFields.map(([name,label,type])=>({name,label,type})),profileFields:profileFields.map(([name,label,type])=>({name,label,type})),site:siteUrl()});
+   if(method==='GET'&&route==='/meta')return reply(res,200,{kinds:adminKinds,entryFields:entryFields.map(([name,label,type])=>({name,label,type})),profileFields:profileFields.map(([name,label,type])=>({name,label,type})),dateModes:Object.fromEntries(Object.keys(adminKinds).map(k=>[k,dates.dateMode(k)]).filter(([,m])=>m)),derived:derived(),site:siteUrl()});
    if(method==='GET'&&route==='/overview'){
     const kinds=db.prepare('SELECT kind,count(*) total,sum(enabled) published,max(updated_at) updated FROM entries GROUP BY kind').all();
     const c=cvConfig();

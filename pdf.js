@@ -9,7 +9,7 @@ function cvPDF(site, experiences, education, certifications, skills) {
  const wrap=(text,max=91,size=9,indent=0)=>{let words=String(text||'').replace(/\s+/g,' ').split(' '),row='';for(const w of words){if((row+' '+w).trim().length>max && row){line(row,size,false,indent);row=w;}else row+=(row?' ':'')+w;}if(row)line(row,size,false,indent);};
  line(site.site_name||'Febro Herdyanto',23,true,0,'0.09 0.25 0.62');
  line(site.site_tagline||'',11,true);line([site.location,site.email,site.github].filter(Boolean).join('  |  '),8);y-=8;
- line('PROFILE',11,true,0,'0.09 0.25 0.62');wrap(site.cv_summary,105,9);y-=9;
+ line('PROFILE',11,true,0,'0.09 0.25 0.62');wrap(site.hero_description||site.cv_summary,105,9);y-=9;
  line('PROFESSIONAL EXPERIENCE',11,true,0,'0.09 0.25 0.62');
  for(const e of experiences){line(`${e.title}  |  ${e.company}`,10,true);line(e.period,8,false,0,'0.39 0.48 0.61');wrap(e.description,102,9);for(const bullet of (e.body||'').split('\n').filter(Boolean).slice(0,4))wrap('- '+bullet,105,8,6);y-=7;}
  line('EDUCATION',11,true,0,'0.09 0.25 0.62');for(const e of education){line(e.title+'  |  '+e.company,10,true);line(`${e.period}  ${e.description}`,9);}y-=7;

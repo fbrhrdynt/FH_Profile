@@ -9,6 +9,7 @@ const mediaStream=require('./media-stream');
 if(typeof process.loadEnvFile==='function'&&fs.existsSync(path.join(__dirname,'.env')))process.loadEnvFile(path.join(__dirname,'.env'));
 const {URL}=require('node:url');
 const {db,getSettings,entries,getEntry,DATA_DIR}=require('./db');
+const dates=require('./dates');
 const {verifyPassword}=require('./scripts');
 const cvSync=require('./cv-sync');
 const cvDocuments=require('./cv-documents');
@@ -41,6 +42,11 @@ function page({site,title='',desc='',body='',active='',pathName='/',hero=false,r
  const structured=JSON.stringify({'@context':'https://schema.org','@type':'Person',name:site.site_name,url:site.website,description:site.hero_description}).replace(/</g,'\\u003c');
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f1e8"><meta name="view-transition" content="same-origin"><meta name="description" content="${esc(description)}"><title>${esc(pageTitle)}</title><link rel="canonical" href="${esc(canonical)}"><meta property="og:title" content="${esc(pageTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:url" content="${esc(canonical)}">${robots?`<meta name="robots" content="${esc(robots)}">`:''}<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/app.css?v=1.4.1"><link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css?v=4.1.0"><script>try{document.documentElement.dataset.theme=localStorage.getItem('fh-theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script><script type="application/ld+json">${structured}</script>${extraHead}</head><body>${siteHeader(site,active)}${hero?'<canvas id="particle-canvas" aria-hidden="true"></canvas>':''}<div class="site-wrapper">${body}</div>${footer(site)}<div class="search-overlay" id="search-overlay" aria-hidden="true"><div class="search-dialog" role="dialog" aria-label="Search website" aria-modal="true"><div class="search-dialog-head">${icon('search',18)}<input id="global-search" type="search" placeholder="Search posts, projects, tools, pages..." aria-label="Search all content" autocomplete="off"><button class="key-hint" id="search-close">ESC</button></div><div class="search-results" id="search-results"></div><div class="search-dialog-foot">Use ↑ ↓ to navigate · Enter to open · ESC to close</div></div></div><script src="/app.js?v=1.4.1" defer></script><script src="/site.js?v=4.0.0" defer></script></body></html>`;
 }
+// Values the owner no longer types twice: the current role and years of experience come from the
+// Experience entries, and one profile summary serves the homepage, CV and PDF.
+function currentRole(){const now=entries('experience').filter(x=>x.start_date&&!x.end_date).sort((a,b)=>b.start_date.localeCompare(a.start_date))[0];return now?`${now.title} at ${now.company}`:'';}
+function yearsOfExperience(){const starts=entries('experience').map(x=>x.start_date).filter(dates.validMonth).sort();if(!starts.length)return '';const [y,m]=starts[0].split('-').map(Number),d=new Date();const years=Math.floor(((d.getFullYear()-y)*12+(d.getMonth()+1-m))/12);return years>0?years+'+':'';}
+function publicSite(raw){return {...raw,availability:currentRole()||raw.availability||'',years_label:yearsOfExperience()||raw.years_label||'',hero_roles:raw.site_tagline||raw.hero_roles||'',cv_summary:raw.hero_description||raw.cv_summary||'',about_description:raw.hero_description||raw.about_description||''};}
 function titleBlock(eyebrow,title,desc){return `<div class="page-heading"><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div>`;}
 function sectionHead(label,title,url){return `<div class="section-head"><div><div class="eyebrow">${esc(label)}</div><h2>${esc(title)}</h2></div><a href="${url}" class="section-more">all ${icon('arrow',11)}</a></div>`;}
 function avatar(site,small=false){return site.avatar?`<img src="${esc(site.avatar)}" class="${small?'small-avatar':'hero-avatar-img'}" alt="Portrait of ${esc(site.site_name)}">`:`<div class="${small?'small-avatar placeholder-avatar':'avatar-placeholder'}" aria-label="Profile picture placeholder"><span>FH</span></div>`;}
@@ -69,7 +75,7 @@ function home(site){
  const groups=skillGroups(site);
  const stickers=groups.map(([,list])=>list[0]).filter(Boolean).slice(0,4);
  const tagsOf=p=>String(p.tags||'').split(',').map(t=>t.trim()).filter(Boolean).slice(0,4);
- const stats=[[years,'years in workshop and field work'],[String(all.length),'projects, from field tooling to web platforms'],[String(assignments||experience.length),'field assignments and deployments']];
+ const stats=[[years,'years of hands-on work'],[String(all.length),'projects, from field tooling to web platforms'],[String(assignments||experience.length),'field assignments and deployments']];
  const tones=['sun','tag','sky','leaf','sun'];
  const workCard=(p,i)=>{const href=projectLink(p),ext=accessMode(p)==='external';
   const action=href?`<a class="h4-work-go" href="${esc(href)}" ${ext?'target="_blank" rel="noopener noreferrer"':''}>${ext?'Live preview':'Read the case'} ${icon(ext?'external':'arrow',16)}</a>`:'<span class="h4-work-go is-quiet">Summary only</span>';
@@ -79,7 +85,7 @@ function home(site){
    <p class="h4-work-desc">${esc(p.description)}</p>
    <div class="h4-work-foot"><ul class="h4-tags">${tagsOf(p).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${action}</div>
   </article></li>`;};
- const lines=[`For ${years} years I've kept oilfield equipment ready to work:`,`solids control, MPD and cementing units,`,`Siemens PLC and HMI panels.`,`Along the way I started writing`,`the software my team was missing.`];
+ const lines=[`For ${years} years I've kept equipment ready to work:`,`solids control, MPD and cementing units,`,`Siemens PLC and HMI panels.`,`Along the way I started writing`,`the software my team was missing.`];
  return `<main class="h4-home">
  <section class="h4-hero" data-hero>
   <div class="h4-wrap h4-hero-grid">
@@ -173,7 +179,7 @@ function adminShell(inner,title='Overview',auth){
 }
 function adminOverview(auth){return adminShell(dashboardContent(db),'Overview',auth);}
 const profileFields=[
- ['site_name','Full name','text'],['site_tagline','Professional tagline','text'],['hero_roles','Homepage roles (headline)','text'],['hero_description','Homepage introduction','textarea'],['intro_terminal','Terminal greeting','text'],['about_description','About description','textarea'],['availability','Current status','text'],['location','Location','text'],['phone','Phone','text'],['years_label','Years label','text'],['cv_summary','CV summary','textarea'],['email','Contact email','email'],['github','GitHub URL','url'],['linkedin','LinkedIn URL','url'],['website','Main domain for SEO','url'],['footer_note','Footer note','text'],['skills_json','Skill Groups','skills']
+ ['site_name','Full name','text'],['site_tagline','Professional tagline (separate roles with |)','text'],['hero_description','Profile summary (homepage, CV and search engines)','textarea'],['location','Location','text'],['phone','Phone','text'],['email','Contact email','email'],['github','GitHub URL','url'],['linkedin','LinkedIn URL','url'],['website','Main domain for SEO','url'],['footer_note','Footer note','text'],['skills_json','Skill Groups','skills']
 ];
 function adminSettings(auth,notice=''){const site=getSettings();return adminShell(`<div class="admin-page-title"><div><div class="eyebrow">identity & configuration</div><h1>Profile & Settings</h1><p>Edit your public profile, links, skills and profile photograph.</p></div></div>${notice?`<div class="admin-notice">${esc(notice)}</div>`:''}<form method="post" action="/admin/settings" class="admin-panel settings-form" id="profile-settings-form"><input type="hidden" name="_csrf" value="${esc(auth.csrf)}">${profileFields.map(([name,label,type])=>`<label class="form-field"><span>${esc(label)}</span>${type==='skills'?`<input type="hidden" name="skills_json" value="${esc(site.skills_json||'{}')}"><section id="skill-editor" aria-label="Skill Groups"></section>`:type==='textarea'?`<textarea name="${name}" rows="${name==='skills_json'?9:4}" ${name==='skills_json'?'spellcheck="false"':''}>${esc(site[name]||'')}</textarea>`:`<input type="${type}" name="${name}" value="${esc(site[name]||'')}">`}</label>`).join('')}<div class="form-field"><span>Profile image (JPG, PNG, WEBP; up to 1.5 MB)</span><div class="avatar-settings-preview">${avatar(site,true)}</div><input id="avatar-upload" type="file" accept="image/jpeg,image/png,image/webp"><input type="hidden" name="avatar_data" id="avatar-data"><label class="check-row"><input type="checkbox" name="remove_avatar" value="1"> Remove existing profile image</label></div><div class="admin-form-actions"><button class="button primary" type="submit">Save settings ${icon('check',15)}</button></div></form>`, 'Settings',auth);}
 function adminCollection(auth,kind,notice=''){const items=entries(kind,false);return adminShell(`<div class="admin-page-title"><div><div class="eyebrow">content management</div><h1>${esc(adminKinds[kind])}</h1><p>${items.length} records · edit, publish, organize or remove entries.</p></div><a class="button primary" href="/admin/content/new?kind=${kind}">+ New entry</a></div>${notice?`<div class="admin-notice">${esc(notice)}</div>`:''}<div class="admin-panel admin-table-scroll"><table class="admin-table"><thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead><tbody>${items.map(x=>`<tr><td><strong>${esc(x.title)}</strong><small>/${esc(x.slug)}</small></td><td>${esc(x.category||'—')}</td><td>${x.enabled?badge('Published','state-live'):badge('Hidden')}</td><td>${esc(x.updated_at.slice(0,10))}</td><td><div class="row-actions"><a href="/admin/content/${x.id}/edit">Edit</a><form method="post" action="/admin/content/${x.id}/delete" onsubmit="return confirm('Delete this item permanently?')"><input type="hidden" name="_csrf" value="${esc(auth.csrf)}"><input type="hidden" name="kind" value="${kind}"><button type="submit" class="danger-link">Delete</button></form></div></td></tr>`).join('')||'<tr><td colspan="5" class="empty-state">No records yet. Create your first entry.</td></tr>'}</tbody></table></div>`,adminKinds[kind],auth);}
@@ -274,7 +280,7 @@ const adminClosed=()=>process.env.FEBRO_ADMIN_WEB==='off';
 function notFound(res,site){return send(res,404,page({site,title:'Not found',robots:'noindex',body:'<main class="inner-page content-width"><div class="eyebrow">404</div><h1>Page not found</h1><p>This route does not exist.</p><a href="/" class="button primary">Back to home</a></main>'}));}
 
 const authOf=req=>req[ONE_AUTH]||getAuth(req);
-const oneSite=require('./one-site').setup({db,dispatch:(req,res)=>main(req,res),ONE_AUTH,adminKinds,entryFields,profileFields,getSettings,getCategories,cvConfig:()=>cvDocuments.config(db)});
+const oneSite=require('./one-site').setup({db,dispatch:(req,res)=>main(req,res),ONE_AUTH,adminKinds,entryFields,profileFields,getSettings,getCategories,cvConfig:()=>cvDocuments.config(db),derived:()=>({currentRole:currentRole(),years:yearsOfExperience()})});
 const oneIntegration=require('./one-integration').setup({db,accessHandler,cvAction:handleCVAdminAction,site:oneSite});
 async function main(req,res){const url=new URL(req.url,'http://localhost'),pathname=decodeURIComponent(url.pathname).replace(/\/+$/,'')||'/';
  // The browser admin is closed (FEBRO_ADMIN_WEB=off): every /admin path, including admin-only assets, is an
@@ -282,7 +288,7 @@ async function main(req,res){const url=new URL(req.url,'http://localhost'),pathn
  if(adminClosed()&&pathname.startsWith('/admin')&&!req[ONE_AUTH])return notFound(res,getSettings());
  if(staticFile(pathname,res))return;
  if(url.pathname.startsWith('/api/integrations/one/v1')||url.pathname==='/api/integrations/files/v1/grant')return oneIntegration.handler(req,res,url);
- const site=getSettings();const method=req.method;
+ const site=publicSite(getSettings());const method=req.method;
  if(url.pathname==='/access-request'||url.pathname.startsWith('/admin/access-requests'))return accessHandler(req,res,url,authOf(req));
  const mediaFile=pathname.match(/^\/media\/file\/(\d+)\/(preview|download)$/);
  if(mediaFile)return mediaStream.stream(req,res,db,authOf(req),Number(mediaFile[1]),mediaFile[2]);
@@ -334,7 +340,16 @@ async function main(req,res){const url=new URL(req.url,'http://localhost'),pathn
    if(!data.title)return send(res,400,adminEdit(auth,kind,id?db.prepare('SELECT * FROM entries WHERE id=?').get(id):data,'Title is required'));
    if(data.url&&!safeUrl(data.url))return send(res,400,adminEdit(auth,kind,data,'Invalid external URL'));
    if(kind==='project'&&!getCategories().some(c=>c.name===data.category))return send(res,400,adminEdit(auth,kind,data,'Choose a valid portfolio category'));
-   try{if(id){const current=db.prepare('SELECT * FROM entries WHERE id=?').get(id);if(!current||current.kind!==kind)return send(res,404,'Entry not found');db.prepare(`UPDATE entries SET title=@title,slug=@slug,subtitle=@subtitle,description=@description,body=@body,category=@category,tags=@tags,company=@company,year=@year,period=@period,url=@url,enabled=@enabled,featured=@featured,access_mode=@access_mode,updated_at=CURRENT_TIMESTAMP WHERE id=@id AND kind=@kind`).run(data);}else{db.prepare(`INSERT INTO entries(kind,title,slug,subtitle,description,body,category,tags,company,year,period,url,enabled,featured,access_mode) VALUES(@kind,@title,@slug,@subtitle,@description,@body,@category,@tags,@company,@year,@period,@url,@enabled,@featured,@access_mode)`).run(Object.fromEntries(Object.entries(data).filter(([key])=>key!=='id')));}return redirect(res,`/admin/content?kind=${kind}&saved=1`);}catch(e){return send(res,400,adminEdit(auth,kind,data,e.message.includes('UNIQUE')?'That URL slug is already used in this section.':e.message));}
+   // Sections without public URLs (CV entries, tools) get a free slug instead of a "slug already used" error,
+   // so two entries can share a title such as "Member".
+   if(!['post','project'].includes(kind)){const base=data.slug||kind;let n=2;while(db.prepare('SELECT 1 FROM entries WHERE kind=? AND slug=? AND id<>?').get(kind,data.slug,id))data.slug=`${base}-${n++}`;}
+   data.start_date='';data.end_date='';
+   if(dates.dateMode(kind)){const start=String(p.start_date||''),end=String(p.end_date||'');
+    if(start&&!dates.validMonth(start))return send(res,400,adminEdit(auth,kind,data,'Invalid start date'));
+    if(end&&!dates.validMonth(end))return send(res,400,adminEdit(auth,kind,data,'Invalid end date'));
+    if(start&&end&&end<start)return send(res,400,adminEdit(auth,kind,data,'End date is before the start date'));
+    const d=dates.derive(kind,start,end);if(d){data.start_date=start;data.end_date=d.end_date;data.period=d.period;data.year=d.year;}}
+   try{if(id){const current=db.prepare('SELECT * FROM entries WHERE id=?').get(id);if(!current||current.kind!==kind)return send(res,404,'Entry not found');db.prepare(`UPDATE entries SET title=@title,slug=@slug,subtitle=@subtitle,description=@description,body=@body,category=@category,tags=@tags,company=@company,year=@year,period=@period,url=@url,enabled=@enabled,featured=@featured,access_mode=@access_mode,start_date=@start_date,end_date=@end_date,updated_at=CURRENT_TIMESTAMP WHERE id=@id AND kind=@kind`).run(data);}else{db.prepare(`INSERT INTO entries(kind,title,slug,subtitle,description,body,category,tags,company,year,period,url,enabled,featured,access_mode,start_date,end_date) VALUES(@kind,@title,@slug,@subtitle,@description,@body,@category,@tags,@company,@year,@period,@url,@enabled,@featured,@access_mode,@start_date,@end_date)`).run(Object.fromEntries(Object.entries(data).filter(([key])=>key!=='id')));}return redirect(res,`/admin/content?kind=${kind}&saved=1`);}catch(e){return send(res,400,adminEdit(auth,kind,data,e.message.includes('UNIQUE')?'That URL slug is already used in this section.':e.message));}
   }
   // Fail closed: prevent deletion of CMS entries which still have remote files.
 // Files must be reviewed and detached safely before content removal.
