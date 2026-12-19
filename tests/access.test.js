@@ -121,7 +121,7 @@ test('Skill Groups visual editor preserves JSON and malformed legacy data',async
  db.prepare("UPDATE settings SET value=? WHERE key='skills_json'").run(valid);
  const editor=await(await req('/admin/settings',{headers:{cookie}})).text();assert.match(editor,/id="skill-editor"/);assert.doesNotMatch(editor,/<textarea name="skills_json"/);
  assert.equal((await req('/admin/settings',form({_csrf:csrf,skills_json:valid}))).status,303);assert.equal(db.prepare("SELECT value FROM settings WHERE key='skills_json'").get().value,valid);
- assert.match(await(await req('/about')).text(),/PLC/);
+ assert.match(await(await req('/cv')).text(),/PLC/); // skills live on the CV page since the v4 cleanup
  const malformed='{legacy broken'+('x'.repeat(21000));db.prepare("UPDATE settings SET value=? WHERE key='skills_json'").run(malformed);
  assert.equal((await req('/admin/settings',form({_csrf:csrf,skills_json:malformed}))).status,303);assert.equal(db.prepare("SELECT value FROM settings WHERE key='skills_json'").get().value,malformed);
  assert.equal((await req('/about')).status,200);
