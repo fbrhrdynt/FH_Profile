@@ -1,0 +1,7 @@
+{% extends "admin/base.html" %}{% block title %}{{ _('Masuk') }}{% endblock %}
+{% block main %}<h1>{{ _('Masuk admin') }}</h1>
+<form method="post" class="stack"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<label class="field"><span>{{ _('Email') }}</span><input type="email" name="email" value="{{ email }}" autocomplete="username" required></label>
+<label class="field"><span>{{ _('Password') }}</span><input type="password" name="password" autocomplete="current-password" required></label>
+<label class="field"><span>{{ _('Kode authenticator') }}</span><input name="code" inputmode="numeric" autocomplete="one-time-code" required><span class="hint">{{ _('6 angka dari aplikasi, atau satu kode cadangan.') }}</span></label>
+<button class="btn">{{ _('Masuk') }}</button></form>{% endblock %}

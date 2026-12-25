@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}{% block title %}{{ _('Ringkasan') }}{% endblock %}
+{% block main %}<h1>{{ _('Ringkasan') }}</h1>
+<ul class="tally">
+  <li><a href="{{ url('/admin/orders?status=review') }}"><b>{{ review|length }}</b> {{ _('transfer perlu dicek') }}</a></li>
+  <li><a href="{{ url('/admin/orders?status=paid') }}"><b>{{ counts.get('paid', 0) }}</b> {{ _('pesanan perlu disiapkan') }}</a></li>
+  <li><a href="{{ url('/admin/orders?status=processing') }}"><b>{{ counts.get('processing', 0) }}</b> {{ _('menunggu resi') }}</a></li>
+  <li><b>{{ sales|rupiah }}</b> {{ _('penjualan lunas 30 hari') }}</li>
+</ul>
+<h2>{{ _('Transfer menunggu diperiksa') }}</h2>
+{% if review %}<table class="table"><thead><tr><th>{{ _('Pesanan') }}</th><th>{{ _('Pembeli') }}</th><th class="num">{{ _('Jumlah') }}</th></tr></thead><tbody>
+{% for o in review %}<tr><td><a href="{{ url('/admin/orders/' ~ o.id) }}">{{ o.number }}</a></td><td>{{ o.contact.name }}</td><td class="num">{{ o.grand_total|rupiah }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted">{{ _('Tidak ada. Bukti transfer dari pembeli akan muncul di sini.') }}</p>{% endif %}
+<h2>{{ _('Stok menipis') }}</h2>
+{% if low %}<table class="table"><thead><tr><th>{{ _('Produk') }}</th><th>{{ _('Varian') }}</th><th class="num">{{ _('Sisa') }}</th></tr></thead><tbody>
+{% for v, p in low %}<tr><td><a href="{{ url('/admin/products/' ~ p.id) }}">{{ p.text('name', 'id') }}</a></td><td>{{ v.color('id') }}, {{ v.size }}</td><td class="num">{{ v.available }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted">{{ _('Semua varian masih punya lebih dari 3.') }}</p>{% endif %}
+<h2>{{ _('Penjualan per kampanye') }}</h2>
+{% if campaigns %}<table class="table"><thead><tr><th>utm_campaign</th><th class="num">{{ _('Pesanan lunas') }}</th><th class="num">{{ _('Omzet') }}</th></tr></thead><tbody>
+{% for name, n, total in campaigns %}<tr><td>{{ name }}</td><td class="num">{{ n }}</td><td class="num">{{ total|int|rupiah }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted">{{ _('Belum ada pesanan lunas dari tautan ber-UTM.') }}</p>{% endif %}{% endblock %}

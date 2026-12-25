@@ -1,0 +1,67 @@
+{% extends "shop/base.html" %}
+{% block head %}
+{% if hero %}<meta property="og:title" content="{{ store.name }}"><meta property="og:type" content="website">{% endif %}
+{% endblock %}
+{% block main %}
+{% if hero %}
+{% set color = hero.variants[0].color_key %}
+{% set first = catalog.cover(hero, color) %}
+<section class="hero" data-product data-link="{{ url('/' ~ locale ~ '/p/' ~ hero.slug) }}" aria-labelledby="hero-name">
+  <script type="application/json" data-product-data nonce="{{ nonce }}">{{ data|tojson }}</script>
+  {{ m.viewer(data, color, first, first.alt.get(locale) or hero.text('name', locale), _('Putar produk'), "(min-width: 60rem) 56vw, 100vw") }}
+  <div class="hero-text">
+    <h1 id="hero-name">{{ hero.text('name', locale) }}</h1>
+    <p class="hero-desc">{{ hero.text('description', locale) }}</p>
+    <p class="price big">{{ catalog.price_from(hero)|rupiah }}</p>
+    <fieldset class="colors">
+      <legend>{{ _('Warna') }}: <b data-color-name>{{ data.colors[color].name }}</b></legend>
+      <div class="color-row">
+      {% for c in catalog.colors(hero, locale) %}
+      <label title="{{ c.name }}"><input type="radio" name="hero-color" value="{{ c.key }}" {{ 'checked' if c.key == color }} data-color-input>{{ m.swatch(c.hex, 30) }}<span class="sr">{{ c.name }}</span></label>
+      {% endfor %}
+      </div>
+    </fieldset>
+    <a class="btn" data-hero-link href="{{ url('/' ~ locale ~ '/p/' ~ hero.slug) }}">{{ _('Pilih ukuran') }}</a>
+  </div>
+</section>
+{% endif %}
+
+<section class="wrap block">
+  <div class="block-head"><h2>{{ _('Baru datang') }}</h2><a href="{{ url('/' ~ locale ~ '/search') }}">{{ _('Semua produk') }}</a></div>
+  {% if products %}
+  <ul class="grid">
+    {% for p in products if not hero or p.id != hero.id %}{% if loop.index <= 4 %}{% call m.card(p, locale) %}{{ _('Habis') }}{% endcall %}{% endif %}{% endfor %}
+  </ul>
+  {% else %}<p class="empty">{{ _('Belum ada produk. Datang lagi sebentar lagi.') }}</p>{% endif %}
+</section>
+
+{% set lineup = [] %}
+{% for p in products %}{% set c = catalog.cover(p) %}{% if c and c.cutout_cm %}{% set _x = lineup.append((p, c)) %}{% endif %}{% endfor %}
+{% if lineup|length > 2 %}
+<section class="scale" aria-labelledby="scale-title">
+  <div class="wrap scale-head">
+    <h2 id="scale-title">{{ _('Semua pada skala yang sama') }}</h2>
+    <p>{{ _('Angka di pita adalah cm, dihitung dari bawah. Bandingkan dengan baju yang biasa kamu pakai.') }}</p>
+  </div>
+  <div class="scale-scroll" tabindex="0" role="group" aria-label="{{ _('Perbandingan panjang produk') }}">
+    <svg class="scale-tape" viewBox="0 0 44 390" aria-hidden="true">
+      <rect width="44" height="390"/>
+      {% for cm in range(0, 131, 2) %}
+      <path d="M44 {{ 390 - cm * 3 }}h-{{ 20 if cm % 10 == 0 else 9 }}"/>
+      {% if cm % 10 == 0 and cm %}<text x="5" y="{{ 390 - cm * 3 + 13 }}">{{ cm }}</text>{% endif %}
+      {% endfor %}
+    </svg>
+    <ul class="scale-row">
+      {% for p, c in lineup %}
+      <li>
+        <a href="{{ url('/' ~ locale ~ '/p/' ~ p.slug) }}">
+          <img src="{{ url('/' ~ c.path ~ '-cut.webp') }}" height="{{ (c.cutout_cm * 3)|round|int }}" alt="" loading="lazy" class="to-scale">
+          <span>{{ p.text('name', locale) }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

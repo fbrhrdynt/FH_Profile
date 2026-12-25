@@ -1,0 +1,4 @@
+{% extends "shop/base.html" %}
+{% block title %}{{ _(PAGE_TITLES[slug]) }} · {{ store.name }}{% endblock %}
+{% block main %}<article class="narrow block prose"><h1>{{ _(PAGE_TITLES[slug]) }}</h1>
+{% if body %}{% for para in body.replace('\r', '').split('\n\n') if para.strip() %}<p>{{ para }}</p>{% endfor %}{% else %}<p>{{ _('Halaman ini belum diisi oleh toko.') }}</p>{% endif %}</article>{% endblock %}

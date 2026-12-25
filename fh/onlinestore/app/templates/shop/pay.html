@@ -1,0 +1,29 @@
+{% extends "shop/base.html" %}
+{% block title %}{{ _('Bayar %(number)s', number=order.number) }} · {{ store.name }}{% endblock %}
+{% block main %}
+{% set p = order.payment %}
+<div class="pay narrow block">
+  <p class="muted">{{ order.number }}</p>
+  <h1>{{ _('Bayar %(amount)s', amount=order.grand_total|rupiah) }}</h1>
+  <div aria-live="polite" hx-get="{{ url('/' ~ locale ~ '/pay/' ~ token ~ '/status') }}" hx-trigger="every 15s">{% include "partials/payment_status.html" %}</div>
+  {% if p.status == 'pending' %}<p class="deadline">{{ _('Transfer sebelum') }} <b>{{ when(order.expires_at) }}</b> <span data-until="{{ order.expires_at.isoformat() }}" data-over="{{ _('Batas waktu sudah lewat') }}"></span></p>{% endif %}
+  {% for old in order.payments if old.status == 'failed' %}{% for proof in old.proofs if proof.status == 'rejected' %}{% if loop.last %}<p class="alert">{{ _('Bukti sebelumnya ditolak: %(note)s', note=proof.note) }}</p>{% endif %}{% endfor %}{% endfor %}
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+
+  <div class="transfer">
+    <p class="copy-row"><span>{{ _('Jumlah persis') }}</span><b class="price big">{{ order.grand_total|rupiah }}</b><button type="button" class="btn quiet" data-copy="{{ order.grand_total }}" data-done="{{ _('Tersalin') }}">{{ m.icon('copy', 18) }}{{ _('Salin') }}</button></p>
+    {% if order.fee_total %}<p class="hint">{{ _('Termasuk kode unik %(code)s supaya transfermu mudah dikenali. Jangan dibulatkan.', code=order.fee_total|rupiah) }}</p>{% endif %}
+    {% for b in banks %}
+    <p class="copy-row"><span>{{ b.bank_name }}<small>{{ _('a.n. %(name)s', name=b.holder_name) }}</small></span><b class="account">{{ b.account_number }}</b><button type="button" class="btn quiet" data-copy="{{ b.account_number }}" data-done="{{ _('Tersalin') }}">{{ m.icon('copy', 18) }}{{ _('Salin') }}</button></p>
+    {% endfor %}
+  </div>
+
+  <form class="proof" method="post" enctype="multipart/form-data" action="{{ url('/' ~ locale ~ '/pay/' ~ token ~ '/proof') }}" data-once>
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <h2>{{ _('Sudah transfer? Kirim buktinya') }}</h2>
+    <label class="field"><span>{{ _('Foto atau tangkapan layar (JPG, PNG, WebP)') }}</span><input type="file" name="file" accept="image/jpeg,image/png,image/webp" required></label>
+    <button class="btn">{{ _('Kirim bukti') }}</button>
+  </form>
+  <p class="hint">{{ _('Simpan tautan halaman ini. Status pesanan bisa dibuka lagi dari sini, atau lewat nomor pesanan dan email.') }}</p>
+</div>
+{% endblock %}

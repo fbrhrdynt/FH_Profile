@@ -1,0 +1,33 @@
+{% import "partials/macros.html" as m with context %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+  <title>{% block title %}Admin{% endblock %} · {{ store.name }}</title>
+  <link rel="stylesheet" href="{{ theme_url }}"><link rel="stylesheet" href="{{ asset('css/base.css') }}"><link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+  <style nonce="{{ nonce }}">@font-face{font-family:Archivo;src:url("{{ asset('fonts/archivo.woff2') }}") format("woff2");font-weight:400 760;font-stretch:90% 118%;font-display:swap}</style>
+  <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+  <script type="module" src="{{ asset('js/admin.js') }}"></script>
+</head>
+<body>
+{% if user is defined %}
+<header class="side">
+  <a class="side-name" href="{{ url('/admin/') }}">{{ store.name }}</a>
+  <details class="side-menu" data-side><summary>{{ m.icon('menu') }}{{ _('Menu') }}</summary>
+  <nav aria-label="Admin">
+    {% set items = [('/admin/', _('Ringkasan')), ('/admin/orders', _('Pesanan')), ('/admin/products', _('Produk & stok')), ('/admin/vouchers', _('Voucher'))] %}
+    {% if user.role != 'staff' %}{% set items = items + [('/admin/payments', _('Pembayaran')), ('/admin/shipping', _('Pengiriman')), ('/admin/appearance', _('Tampilan')), ('/admin/pages', _('Halaman')), ('/admin/store', _('Pengaturan toko'))] %}{% endif %}
+    {% if user.role == 'owner' %}{% set items = items + [('/admin/audit', _('Audit'))] %}{% endif %}
+    {% for href, label in items %}<a href="{{ url(href) }}" {% if path == href or (href != '/admin/' and path.startswith(href)) %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    <a href="{{ url('/id/') }}">{{ _('Buka toko') }}</a>
+    <form method="post" action="{{ url('/admin/logout') }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button>{{ _('Keluar') }}</button></form>
+  </nav></details>
+</header>
+{% endif %}
+<main class="{{ 'admin' if user is defined else 'gate' }}">
+  {% if saved is defined and saved %}<p class="ok" role="status">{{ _('Tersimpan.') }}</p>{% endif %}
+  {% if error is defined and error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+  {% block main %}{% endblock %}
+</main>
+</body>
+</html>

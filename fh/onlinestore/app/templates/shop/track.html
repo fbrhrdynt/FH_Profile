@@ -1,0 +1,11 @@
+{% extends "shop/base.html" %}
+{% block title %}{{ _('Lacak pesanan') }} · {{ store.name }}{% endblock %}
+{% block main %}
+<form class="narrow block form" method="post"><input type="hidden" name="_csrf" value="{{ csrf }}">
+  <h1>{{ _('Lacak pesanan') }}</h1>
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+  <label class="field"><span>{{ _('Nomor pesanan') }}</span><input name="number" value="{{ number }}" placeholder="TO-1001" required autocomplete="off"></label>
+  <label class="field"><span>{{ _('Email saat memesan') }}</span><input type="email" name="email" value="{{ email }}" required autocomplete="email"></label>
+  <button class="btn">{{ _('Lihat status') }}</button>
+</form>
+{% endblock %}

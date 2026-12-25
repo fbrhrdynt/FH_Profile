@@ -1,0 +1,91 @@
+{% import "partials/macros.html" as m with context %}
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{{ store.name }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ _('Baju dan tas dengan ukuran asli dalam cm. Putar produknya, pilih ukuran, bayar tanpa membuat akun.') }}{% endblock %}">
+  {% if store.sample_mode %}<meta name="robots" content="noindex">{% endif %}
+  <meta name="theme-color" content="{{ theme.bg }}">
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false}'>
+  <link rel="preload" href="{{ asset('fonts/archivo.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ theme_url }}">
+  <link rel="stylesheet" href="{{ asset("css/base.css") }}">
+  <link rel="stylesheet" href="{{ asset("css/shop.css") }}">
+  <style nonce="{{ nonce }}">@font-face{font-family:Archivo;src:url("{{ asset('fonts/archivo.woff2') }}") format("woff2");font-weight:400 760;font-stretch:90% 118%;font-display:swap}</style>
+  <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+  <link rel="canonical" href="{{ public_url }}{{ path }}">
+  {% for code in ("id", "en") %}<link rel="alternate" hreflang="{{ code }}" href="{{ public_url }}/{{ code }}{{ path[3:] }}">{% endfor %}
+  {% block head %}{% endblock %}
+  <script src="{{ asset('js/htmx.min.js') }}" defer></script>
+  <script type="module" src="{{ asset('js/shop.js') }}"></script>
+</head>
+<body hx-headers='{"X-CSRF-Token":"{{ csrf }}"}' data-error="{{ _('Koneksi terputus. Coba sekali lagi.') }}">
+  <a class="skip" href="#isi">{{ _('Langsung ke isi') }}</a>
+  {% set note = store.announcement_en if locale == 'en' and store.announcement_en else store.announcement_id %}
+  {% if store.sample_mode or note or store.closed %}
+  <p class="notice">
+    {%- if store.closed %}{{ _('Toko sedang tutup sementara. Kamu tetap bisa melihat-lihat.') }}
+    {%- elif store.sample_mode %}{{ _('Ini toko contoh. Produk belum dijual dan pesanan tidak dikirim.') }}
+    {%- else %}{{ note }}{% endif -%}
+  </p>
+  {% endif %}
+  <header class="top">
+    <details class="menu">
+      <summary aria-label="{{ _('Menu') }}">{{ m.icon('menu') }}</summary>
+      <nav aria-label="{{ _('Kategori') }}">
+        {% for c in categories %}<a href="{{ url('/' ~ locale ~ '/c/' ~ c.slug) }}">{{ c.name(locale) }}</a>{% endfor %}
+        <a href="{{ url('/' ~ locale ~ '/search') }}">{{ _('Semua produk') }}</a>
+        <a href="{{ url('/' ~ locale ~ '/track') }}">{{ _('Lacak pesanan') }}</a>
+      </nav>
+    </details>
+    <a class="brand" href="{{ url('/' ~ locale ~ '/') }}">{{ store.name }}</a>
+    <nav class="top-nav" aria-label="{{ _('Kategori') }}">
+      {% for c in categories %}<a href="{{ url('/' ~ locale ~ '/c/' ~ c.slug) }}" {% if path == '/' ~ locale ~ '/c/' ~ c.slug %}aria-current="page"{% endif %}>{{ c.name(locale) }}</a>{% endfor %}
+      <a href="{{ url('/' ~ locale ~ '/search') }}" {% if path[3:] == '/search' %}aria-current="page"{% endif %}>{{ _('Semua produk') }}</a>
+    </nav>
+    <div class="top-tools">
+      {% set other = 'en' if locale == 'id' else 'id' %}
+      <a class="lang" href="{{ other_locale_url(other) }}" hreflang="{{ other }}" aria-label="{{ 'English' if other == 'en' else 'Indonesia' }}" lang="{{ other }}">{{ 'En' if other == 'en' else 'In' }}<span>{{ 'glish' if other == 'en' else 'donesia' }}</span></a>
+      <a class="tool" href="{{ url('/' ~ locale ~ '/search') }}#cari" aria-label="{{ _('Cari produk') }}">{{ m.icon('search') }}</a>
+      <a class="tool cart-link" href="{{ url('/' ~ locale ~ '/cart') }}" data-cart-link hx-get="{{ url('/' ~ locale ~ '/cart') }}" hx-target="#cart-body">
+        {{ m.icon('bag') }}<span class="sr">{{ _('Keranjang') }}</span><span class="count" data-cart-count {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span>
+      </a>
+    </div>
+  </header>
+  <main id="isi">{% block main %}{% endblock %}</main>
+  {% block footer %}
+  <footer class="foot">
+    <div>
+      <p class="foot-name">{{ store.name }}</p>
+      <p>{{ _('Baju dan tas yang ukurannya bisa kamu cocokkan dengan meteran di rumah.') }}</p>
+    </div>
+    <nav aria-label="{{ _('Belanja') }}">
+      <h2>{{ _('Belanja') }}</h2>
+      {% for c in categories %}<a href="{{ url('/' ~ locale ~ '/c/' ~ c.slug) }}">{{ c.name(locale) }}</a>{% endfor %}
+      <a href="{{ url('/' ~ locale ~ '/track') }}">{{ _('Lacak pesanan') }}</a>
+    </nav>
+    <nav aria-label="{{ _('Bantuan') }}">
+      <h2>{{ _('Bantuan') }}</h2>
+      {% for slug, title in PAGE_TITLES.items() %}<a href="{{ url('/' ~ locale ~ '/pages/' ~ slug) }}">{{ _(title) }}</a>{% endfor %}
+    </nav>
+    {% if store.whatsapp or store.email or store.instagram or store.tiktok %}
+    <div>
+      <h2>{{ _('Kontak') }}</h2>
+      {% if store.whatsapp %}<a href="https://wa.me/{{ store.whatsapp }}">WhatsApp</a>{% endif %}
+      {% if store.email %}<a href="mailto:{{ store.email }}">{{ store.email }}</a>{% endif %}
+      {% if store.instagram %}<a href="https://www.instagram.com/{{ store.instagram }}/">Instagram</a>{% endif %}
+      {% if store.tiktok %}<a href="https://www.tiktok.com/@{{ store.tiktok }}">TikTok</a>{% endif %}
+    </div>
+    {% endif %}
+  </footer>
+  {% endblock %}
+  <dialog id="cart" class="drawer" aria-labelledby="cart-title">
+    <div class="drawer-head"><h2 id="cart-title">{{ _('Keranjang') }}</h2>
+      <button type="button" class="tool" data-close aria-label="{{ _('Tutup keranjang') }}">{{ m.icon('x') }}</button></div>
+    <div id="cart-body" data-cart></div>
+  </dialog>
+  <p class="toast" role="status" aria-live="polite" data-toast hidden></p>
+</body>
+</html>

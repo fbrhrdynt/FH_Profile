@@ -1,0 +1,93 @@
+{% extends "shop/base.html" %}
+{% set name = product.text('name', locale) %}
+{% set first = catalog.cover(product, color) %}
+{% set now = data.colors[color] %}
+{% block title %}{{ name }} · {{ store.name }}{% endblock %}
+{% block description %}{{ product.text('description', locale) }}{% endblock %}
+{% block head %}
+<meta property="og:type" content="product"><meta property="og:title" content="{{ name }}">
+<meta property="og:description" content="{{ product.text('description', locale) }}">
+{% if first %}<meta property="og:image" content="{{ public_url }}/{{ first.path }}-1600.webp">{% endif %}
+<meta property="product:price:amount" content="{{ catalog.price_from(product) }}"><meta property="product:price:currency" content="IDR">
+<script type="application/ld+json" nonce="{{ nonce }}">{{ ld|safe }}</script>
+{% endblock %}
+{% block main %}
+<article class="product" data-product>
+  <script type="application/json" data-product-data nonce="{{ nonce }}">{{ data|tojson }}</script>
+  <div class="product-media">
+    {% if first %}
+    {{ m.viewer(data, color, first, first.alt.get(locale) or name, _('Putar produk'), "(min-width: 60rem) 58vw, 100vw") }}
+    {% endif %}
+    <div class="thumbs" role="group" aria-label="{{ _('Pilih tampilan') }}">
+      {% if now.model or now.frames %}<button type="button" class="thumb thumb-turn" data-view="turn" aria-pressed="true">{{ m.icon('turn', 26) }}<span>{{ _('Putar') }}</span></button>{% endif %}
+      {% for ph in now.photos %}<button type="button" class="thumb" data-view="{{ loop.index0 }}" aria-pressed="false"><img src="{{ ph.thumb }}" width="400" height="500" alt="{{ ph.alt }}"></button>{% endfor %}
+    </div>
+  </div>
+  <form class="product-info" method="post" action="{{ url('/' ~ locale ~ '/cart/add') }}" hx-post="{{ url('/' ~ locale ~ '/cart/add') }}" hx-target="#cart-body" data-buy>
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <p class="crumb"><a href="{{ url('/' ~ locale ~ '/c/' ~ product.category.slug) }}">{{ m.icon('left', 16) }}{{ product.category.name(locale) }}</a></p>
+    <h1>{{ name }}</h1>
+    {% set sizes = now.sizes %}
+    {% set start = sizes.values()|selectattr('left')|first|default(sizes.values()|first) %}
+    <p class="price big"><span data-price>{{ start.price }}</span> <s data-compare {% if not start.compare %}hidden{% endif %}>{{ start.compare }}</s></p>
+    <p class="lead">{{ product.text('description', locale) }}</p>
+
+    <fieldset class="colors">
+      <legend>{{ _('Warna') }}: <b data-color-name>{{ now.name }}</b></legend>
+      <div class="color-row">
+      {% for c in catalog.colors(product, locale) %}
+      <label title="{{ c.name }}"><input type="radio" name="color" value="{{ c.key }}" {{ 'checked' if c.key == color }} data-color-input>{{ m.swatch(c.hex, 34) }}<span class="sr">{{ c.name }}{% if not c.in_stock %} ({{ _('Habis') }}){% endif %}</span></label>
+      {% endfor %}
+      </div>
+      <noscript><p>{% for c in catalog.colors(product, locale) %}<a href="?warna={{ c.key }}">{{ c.name }}</a> {% endfor %}</p></noscript>
+    </fieldset>
+
+    {% set ns = namespace(lo=999, hi=0) %}
+    {% for s in sizes.values() %}{% if s.width %}{% set ns.lo = [ns.lo, s.width]|min %}{% set ns.hi = [ns.hi, s.width]|max %}{% endif %}{% endfor %}
+    <fieldset class="sizes">
+      <legend>{{ _('Ukuran') }}</legend>
+      <div class="size-row">
+      {% for size, s in sizes.items() %}
+      <label><input type="radio" name="variant" value="{{ s.id }}" data-size="{{ size }}" {{ 'disabled' if not s.left }} {{ 'checked' if s.id == start.id and s.left }} required><span>{{ _(size) }}</span></label>
+      {% endfor %}
+      </div>
+      {% if ns.hi %}
+      {% set label = product.variants[0].measurements.get('label', 'chest') %}
+      {% set from = ns.lo - 5 %}{% set to = ns.hi + 5 %}
+      <div class="ruler" data-ruler data-from="{{ from }}" data-to="{{ to }}">
+        <svg viewBox="0 0 {{ (to - from) * 20 }} 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          {% for cm in range(from, to + 1) %}<path d="M{{ (cm - from) * 20 }} 0v{{ 18 if cm % 5 == 0 else 9 }}"/>{% if cm % 5 == 0 %}<text x="{{ (cm - from) * 20 + 4 }}" y="35">{{ cm }}</text>{% endif %}{% endfor %}
+        </svg>
+        <span class="ruler-mark" data-ruler-mark></span>
+      </div>
+      <p class="measure"><span>{{ _('Lebar pinggang') if label == 'waist' else (_('Lebar') if product.category.slug == 'tas' else _('Lebar dada')) }} <b><span data-width>{{ start.width }}</span> cm</b></span>
+        <span>{{ _('Panjang') }} <b><span data-length>{{ start.length }}</span> cm</b></span>
+        <span data-stock data-few="{{ _('Tinggal %(count)s', count='#') }}" data-ready="{{ _('Stok tersedia') }}" data-none="{{ _('Warna ini habis') }}">{{ _('Stok tersedia') if start.left > 3 else (_('Tinggal %(count)s', count=start.left) if start.left else _('Warna ini habis')) }}</span></p>
+      {% endif %}
+    </fieldset>
+
+    <div class="buy">
+      <button class="btn wide" name="then" value="checkout" data-buy-button {{ 'disabled' if not start.left }}>{{ _('Beli sekarang') }}</button>
+      <button class="btn quiet" data-buy-button aria-label="{{ _('Tambah ke keranjang') }}" {{ 'disabled' if not start.left }}>{{ m.icon('bag') }}<span class="buy-label">{{ _('Tambah ke keranjang') }}</span></button>
+    </div>
+
+    <div class="facts">
+      <details open><summary>{{ _('Bahan & perawatan') }}{{ m.icon('down', 18) }}</summary>
+        <p>{{ product.text('material', locale) }}</p><p>{{ product.text('care', locale) }}</p></details>
+      <details><summary>{{ _('Tabel ukuran') }}{{ m.icon('down', 18) }}</summary>
+        <table><thead><tr><th scope="col">{{ _('Ukuran') }}</th><th scope="col">{{ _('Lebar') }}</th><th scope="col">{{ _('Panjang') }}</th></tr></thead>
+        <tbody>{% for size, s in sizes.items() %}<tr><th scope="row">{{ _(size) }}</th><td>{{ s.width }} cm</td><td>{{ s.length }} cm</td></tr>{% endfor %}</tbody></table>
+        <p class="hint">{{ _('Diukur pada baju yang dibentangkan rata. Selisih 1-2 cm wajar.') }}</p></details>
+      <details><summary>{{ _('Ongkir') }}{{ m.icon('down', 18) }}</summary>
+        <table><tbody>{% for zone, names in provinces.items() %}{% set z = shipping.zones[zone] %}<tr><th scope="row">{{ _(ZONE_NAMES[zone]) }}</th><td>{{ z.price_per_kg|rupiah }}</td><td>{{ _('%(days)s hari', days=z.days) }}</td></tr>{% endfor %}</tbody></table>
+        <p class="hint">{{ _('Tarif per kg. Berat produk ini %(gram)s gram.', gram=product.variants[0].weight_gram) }}</p></details>
+      <details><summary>{{ _('Retur') }}{{ m.icon('down', 18) }}</summary>
+        <p><a href="{{ url('/' ~ locale ~ '/pages/retur') }}">{{ _('Baca aturan retur dan refund') }}</a></p></details>
+    </div>
+  </form>
+</article>
+{% if others %}
+<section class="wrap block"><div class="block-head"><h2>{{ _('Produk lain') }}</h2></div>
+  <ul class="grid">{% for p in others %}{% call m.card(p, locale) %}{{ _('Habis') }}{% endcall %}{% endfor %}</ul></section>
+{% endif %}
+{% endblock %}

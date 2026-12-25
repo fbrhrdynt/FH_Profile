@@ -1,0 +1,3 @@
+{% extends "admin/base.html" %}{% block title %}{{ _('Kode cadangan') }}{% endblock %}
+{% block main %}<h1>{{ _('Simpan kode cadangan ini') }}</h1><p>{{ _('Tiap kode bisa dipakai sekali untuk masuk kalau HP kamu hilang. Kode ini tidak akan ditampilkan lagi.') }}</p>
+<ul class="codes">{% for c in codes %}<li><code>{{ c }}</code></li>{% endfor %}</ul><a class="btn" href="{{ url('/admin/login') }}">{{ _('Sudah kusimpan, masuk') }}</a>{% endblock %}

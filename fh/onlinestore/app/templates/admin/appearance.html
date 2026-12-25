@@ -1,0 +1,7 @@
+{% extends "admin/base.html" %}{% block title %}{{ _('Tampilan') }}{% endblock %}
+{% block main %}<h1>{{ _('Tampilan') }}</h1><div class="two preview-two"><form method="post" class="stack" data-theme-form><input type="hidden" name="_csrf" value="{{ csrf }}">
+<fieldset class="stack"><legend>{{ _('Preset') }}</legend>{% for k, p in presets.items() %}<label class="check"><input type="radio" name="preset" value="{{ k }}" data-primary="{{ p.primary }}" data-accent="{{ p.accent }}" data-bg="{{ p.bg }}" {{ 'checked' if value.preset == k }}>{{ m.swatch(p.primary, 20) }}{{ m.swatch(p.accent, 20) }}{{ p.label }}</label>{% endfor %}</fieldset>
+<label class="field"><span>{{ _('Warna utama (tombol)') }}</span><input type="color" name="primary" value="{{ value.primary|lower }}"></label><label class="field"><span>{{ _('Aksen (pita ukur)') }}</span><input type="color" name="accent" value="{{ value.accent|lower }}"></label><label class="field"><span>{{ _('Latar') }}</span><input type="color" name="bg" value="{{ value.bg|lower }}"></label>
+<p class="hint">{{ _('Pratinjau berubah langsung. Kombinasi yang susah dibaca ditolak saat disimpan.') }}</p>
+<div class="bar"><button class="btn">{{ _('Simpan tampilan') }}</button><button class="btn quiet" name="reset" value="1">{{ _('Kembalikan ke default') }}</button></div></form>
+<iframe class="phone" src="{{ url('/id/') }}" title="{{ _('Pratinjau toko') }}" data-preview></iframe></div>{% endblock %}

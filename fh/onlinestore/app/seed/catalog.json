@@ -1,0 +1,86 @@
+{
+  "categories": [
+    {"slug": "atasan", "id": "Atasan", "en": "Tops"},
+    {"slug": "bawahan-terusan", "id": "Bawahan & terusan", "en": "Bottoms & dresses"},
+    {"slug": "tas", "id": "Tas", "en": "Bags"}
+  ],
+  "products": [
+    {
+      "slug": "kemeja-linen", "category": "atasan", "model": "kemeja-pendek", "fabric": "linen", "price": 189000, "weight": 260, "featured": true,
+      "id": {"name": "Kemeja Linen", "description": "Kemeja lengan pendek berkerah tegak dengan satu saku dada. Potongannya longgar di badan, jadi enak dipakai seharian di cuaca panas.", "material": "Linen 100%, 160 gsm, sudah dicuci sebelum dijahit.", "care": "Cuci dingin dengan warna serupa. Jemur di tempat teduh. Setrika saat masih agak lembap."},
+      "en": {"name": "Linen Shirt", "description": "Short-sleeved shirt with a band collar and one chest pocket. Cut loose through the body, so it stays comfortable all day in the heat.", "material": "100% linen, 160 gsm, washed before sewing.", "care": "Wash cold with similar colours. Dry in the shade. Iron while slightly damp."},
+      "colors": [
+        {"key": "nila", "id": "Nila", "en": "Indigo", "hex": "#34497F", "button": "#e9e2d2"},
+        {"key": "tulang", "id": "Tulang", "en": "Bone", "hex": "#E7E0D0", "button": "#cbbd9f"},
+        {"key": "lumut", "id": "Lumut", "en": "Moss", "hex": "#6F7A58", "button": "#e2dcc8"}
+      ],
+      "sizes": {"S": [51, 70], "M": [54, 72], "L": [57, 74], "XL": [60, 76]}
+    },
+    {
+      "slug": "kemeja-panjang-garis", "category": "atasan", "model": "kemeja-panjang", "fabric": "poplin", "price": 229000, "weight": 290,
+      "id": {"name": "Kemeja Panjang Garis", "description": "Kemeja lengan panjang dengan garis tenun tipis mengikuti arah serat. Bagian bawah melengkung, bisa dimasukkan atau dibiarkan keluar.", "material": "Katun poplin 100%, 120 gsm, garis dari benang celup.", "care": "Cuci dingin, balik bagian dalam. Setrika suhu sedang."},
+      "en": {"name": "Striped Long-Sleeve Shirt", "description": "Long-sleeved shirt with a fine woven stripe running along the grain. The curved hem works tucked in or left out.", "material": "100% cotton poplin, 120 gsm, yarn-dyed stripe.", "care": "Wash cold, inside out. Iron on medium heat."},
+      "colors": [
+        {"key": "garis-biru", "id": "Garis biru", "en": "Blue stripe", "hex": "#EEEAE0", "stripe": {"color": "#3A5188", "every": 2.2, "width": 0.3}, "button": "#ffffff"},
+        {"key": "garis-bata", "id": "Garis bata", "en": "Brick stripe", "hex": "#F0E6D8", "stripe": {"color": "#A2543C", "every": 2.2, "width": 0.3}, "button": "#ffffff"}
+      ],
+      "sizes": {"S": [54, 72], "M": [57, 74], "L": [60, 76], "XL": [63, 78]}
+    },
+    {
+      "slug": "kaos-combed-24s", "category": "atasan", "model": "kaos", "fabric": "jersey", "price": 99000, "weight": 210,
+      "id": {"name": "Kaos Combed 24s", "description": "Kaos polos dengan bahu sedikit turun dan kerah rib 2 cm. Tebalnya pas, tidak menerawang di warna terang.", "material": "Katun combed 24s, 180 gsm.", "care": "Cuci dingin, balik bagian dalam. Jangan pakai pemutih."},
+      "en": {"name": "24s Combed Tee", "description": "Plain tee with a slightly dropped shoulder and a 2 cm rib collar. Thick enough that light colours are not see-through.", "material": "24s combed cotton, 180 gsm.", "care": "Wash cold, inside out. Do not bleach."},
+      "colors": [
+        {"key": "tulang", "id": "Tulang", "en": "Bone", "hex": "#E9E4D8"},
+        {"key": "arang", "id": "Arang", "en": "Charcoal", "hex": "#3C3E42"},
+        {"key": "kunyit", "id": "Kunyit", "en": "Turmeric", "hex": "#D09A3A"}
+      ],
+      "sizes": {"S": [51, 70], "M": [54, 72], "L": [57, 74], "XL": [60, 76]}
+    },
+    {
+      "slug": "terusan-linen", "category": "bawahan-terusan", "model": "terusan", "fabric": "linen", "price": 279000, "weight": 380,
+      "id": {"name": "Terusan Linen", "description": "Terusan tanpa lengan yang melebar pelan dari dada ke bawah. Panjangnya sampai betis dan jatuh berlipat di bagian kelim.", "material": "Linen 100%, 160 gsm, sudah dicuci sebelum dijahit.", "care": "Cuci dingin dengan warna serupa. Jemur di tempat teduh."},
+      "en": {"name": "Linen Dress", "description": "Sleeveless dress that widens gently from the chest. Mid-calf length, falling into folds at the hem.", "material": "100% linen, 160 gsm, washed before sewing.", "care": "Wash cold with similar colours. Dry in the shade."},
+      "colors": [
+        {"key": "bata", "id": "Bata", "en": "Brick", "hex": "#A65A42"},
+        {"key": "nila", "id": "Nila", "en": "Indigo", "hex": "#34497F"}
+      ],
+      "sizes": {"S": [46, 111], "M": [48, 113], "L": [51, 115], "XL": [54, 117]}
+    },
+    {
+      "slug": "celana-twill-longgar", "category": "bawahan-terusan", "model": "celana", "fabric": "twill", "price": 219000, "weight": 420,
+      "id": {"name": "Celana Twill Longgar", "description": "Celana pinggang karet dengan kaki lurus yang longgar. Ukuran di bawah adalah lebar pinggang saat karet tidak ditarik.", "material": "Katun twill 100%, 220 gsm.", "care": "Cuci dingin, balik bagian dalam. Setrika suhu sedang."},
+      "en": {"name": "Relaxed Twill Trousers", "description": "Elastic-waist trousers with a loose, straight leg. The width below is the waist with the elastic at rest.", "material": "100% cotton twill, 220 gsm.", "care": "Wash cold, inside out. Iron on medium heat."},
+      "colors": [
+        {"key": "zaitun", "id": "Zaitun", "en": "Olive", "hex": "#6C6A4C"},
+        {"key": "pasir", "id": "Pasir", "en": "Sand", "hex": "#CDBD9C"},
+        {"key": "arang", "id": "Arang", "en": "Charcoal", "hex": "#3C3E42"}
+      ],
+      "sizes": {"S": [37, 94], "M": [39, 96], "L": [42, 98], "XL": [45, 100]}, "width_label": "waist"
+    },
+    {
+      "slug": "tote-kanvas", "category": "tas", "model": "tote", "fabric": "canvas", "price": 85000, "weight": 300,
+      "id": {"name": "Tote Kanvas", "description": "Tas kanvas yang muat laptop 14 inci dan botol minum. Talinya cukup panjang untuk disampirkan di bahu.", "material": "Kanvas katun 12 oz.", "care": "Lap dengan kain basah. Bila perlu, cuci tangan dengan air dingin."},
+      "en": {"name": "Canvas Tote", "description": "Canvas bag that fits a 14-inch laptop and a water bottle. The straps are long enough to go over a shoulder.", "material": "12 oz cotton canvas.", "care": "Wipe with a damp cloth. Hand wash cold if needed."},
+      "colors": [
+        {"key": "natural", "id": "Natural", "en": "Natural", "hex": "#D8CDB2"},
+        {"key": "nila", "id": "Nila", "en": "Indigo", "hex": "#34497F"}
+      ],
+      "sizes": {"Satu ukuran": [37, 39]}
+    }
+  ],
+  "pages": {
+    "pengiriman": {
+        "id": "Contoh teks. Ganti di admin sebelum toko dibuka.\n\nOngkir dihitung per kg menurut wilayah tujuan dan tampil sebelum kamu membuat pesanan. Nomor resi muncul di halaman pesanan setelah paket dikirim.",
+        "en": "Sample text. Replace it in the admin before opening.\n\nShipping is charged per kg by destination and shown before you place the order. The tracking number appears on your order page once the parcel is sent."
+    },
+    "retur": {
+        "id": "Contoh teks. Ganti di admin sebelum toko dibuka.\n\nHubungi toko dengan nomor pesananmu kalau barang yang datang salah atau cacat.",
+        "en": "Sample text. Replace it in the admin before opening.\n\nContact the shop with your order number if the item is wrong or faulty."
+    },
+    "privasi": {
+        "id": "Contoh teks. Ganti di admin sebelum toko dibuka.\n\nToko menyimpan nama, email, nomor HP, dan alamat untuk mengirim pesanan. Situs ini memakai cookie untuk keranjang, bahasa, dan mencatat iklan yang membawamu ke sini. Tidak ada pelacak dari pihak lain.",
+        "en": "Sample text. Replace it in the admin before opening.\n\nThe shop stores your name, email, mobile number and address to deliver the order. This site uses cookies for the cart, the language, and to note which ad brought you here. There are no third-party trackers."
+    }
+}
+}

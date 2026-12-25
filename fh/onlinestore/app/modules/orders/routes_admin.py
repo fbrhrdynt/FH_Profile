@@ -1,0 +1,129 @@
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse, Response
+from sqlalchemy import ColumnElement, func, or_, select
+
+from app.core.errors import ShopError
+from app.core.i18n import translator
+from app.core.ratelimit import client_ip
+from app.db import DB, now
+from app.modules.audit.service import record
+from app.modules.media.service import private_dir
+from app.modules.orders import service as orders
+from app.modules.orders.models import ORDER_STATUS, Order
+from app.modules.payments import service as payments
+from app.modules.payments.models import ManualProof, Payment
+from app.web import Admin, check_csrf, go, render, templates, undo
+
+router = APIRouter(prefix="/admin/orders", dependencies=[Depends(check_csrf)])
+PER_PAGE = 30
+STATUS_TEXT = {
+    "pending_payment": "Menunggu pembayaran",
+    "paid": "Lunas",
+    "processing": "Disiapkan",
+    "shipped": "Dikirim",
+    "completed": "Selesai",
+    "cancelled": "Dibatalkan",
+    "expired": "Kedaluwarsa",
+    "refunded": "Dana dikembalikan",
+}
+templates.globals["STATUS_TEXT"] = STATUS_TEXT
+
+
+@router.get("", response_class=HTMLResponse)
+async def index(request: Request, db: DB, user: Admin, status: str = "", q: str = "", page: int = 1) -> Response:
+    where: list[ColumnElement[bool]] = []
+    if status == "review":
+        where.append(Order.id.in_(select(Payment.order_id).where(Payment.status == "review")))
+    elif status in ORDER_STATUS:
+        where.append(Order.status == status)
+    if q.strip():
+        like = f"%{q.strip()[:60]}%"
+        where.append(
+            or_(
+                Order.number.ilike(like),
+                Order.contact["name"].astext.ilike(like),
+                Order.contact["email"].astext.ilike(like),
+                Order.contact["phone"].astext.ilike(like),
+            )
+        )
+    page = max(1, min(page, 1000))
+    total = await db.scalar(select(func.count()).select_from(Order).where(*where)) or 0
+    rows = await db.scalars(
+        select(Order).where(*where).order_by(Order.created_at.desc()).limit(PER_PAGE).offset((page - 1) * PER_PAGE)
+    )
+    return await render(
+        request, db, "admin/orders.html", user=user,
+        orders=list(rows), status=status, q=q, page=page, pages=-(-total // PER_PAGE), total=total,
+    )  # fmt: skip
+
+
+async def _show(request: Request, db: DB, user: Admin, order_id: uuid.UUID, error: str = "") -> Response:
+    order = await db.get(Order, order_id, populate_existing=True)
+    if order is None:
+        raise HTTPException(404)
+    return await render(
+        request, db, "admin/order.html", http_status=422 if error else 200, user=user, order=order, error=error
+    )
+
+
+@router.get("/{order_id}", response_class=HTMLResponse)
+async def show(request: Request, db: DB, user: Admin, order_id: uuid.UUID) -> Response:
+    return await _show(request, db, user, order_id)
+
+
+@router.get("/{order_id}/proof/{proof_id}")
+async def proof(db: DB, user: Admin, order_id: uuid.UUID, proof_id: uuid.UUID) -> Response:
+    p = await db.get(ManualProof, proof_id)
+    payment = await db.get(Payment, p.payment_id) if p else None
+    if p is None or payment is None or payment.order_id != order_id:
+        raise HTTPException(404)
+    return FileResponse(private_dir() / p.file_path, media_type="image/jpeg")
+
+
+@router.post("/{order_id}/{action}")
+async def act(
+    request: Request,
+    db: DB,
+    user: Admin,
+    order_id: uuid.UUID,
+    action: str,
+    note: Annotated[str, Form()] = "",
+    courier: Annotated[str, Form()] = "",
+    tracking: Annotated[str, Form()] = "",
+) -> Response:
+    if action in ("approve", "reject", "cancel") and user.role == "staff":
+        raise HTTPException(403)
+    if await db.get(Order, order_id) is None:
+        raise HTTPException(404)
+    try:
+        order = await orders.locked(db, order_id)
+        before = {"status": order.status, "payment": order.payment.status}
+        if action == "approve":
+            await payments.approve(db, order_id, user)
+        elif action == "reject":
+            await payments.reject(db, order_id, user, note)
+        elif action == "cancel":
+            await orders.release(db, order, "cancelled")
+        elif action == "process" and order.status == "paid":
+            order.status = "processing"
+        elif action == "ship" and order.status in ("paid", "processing"):
+            if not courier.strip() or not tracking.strip():
+                raise ShopError("Isi kurir dan nomor resi.")
+            order.shipment.courier = courier.strip()[:60]
+            order.shipment.tracking_number = tracking.strip()[:60]
+            order.shipment.shipped_at = now()
+            order.status = "shipped"
+        elif action == "complete" and order.status == "shipped":
+            order.status = "completed"
+        else:
+            raise ShopError("Status pesanan sudah berubah. Muat ulang halaman ini.")
+        after = {"status": order.status, "note": note[:300]}
+        record(db, user, client_ip(request), f"order.{action}", "order", order.number, before, after)
+        await db.commit()
+    except ShopError as e:
+        fresh = await undo(db, user)
+        return await _show(request, db, fresh, order_id, translator("id")(e.message, **e.params))
+    return go(f"/admin/orders/{order_id}", request)

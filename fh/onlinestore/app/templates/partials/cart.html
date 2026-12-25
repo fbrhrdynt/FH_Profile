@@ -1,0 +1,34 @@
+{% import "partials/macros.html" as m with context %}
+{% if error is defined and error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+{% if added is defined and added %}<p class="added" role="status">{{ m.icon('check', 18) }}{{ _('Ditambahkan ke keranjang') }}</p>{% endif %}
+{% if cart.lines %}
+<ul class="lines">
+  {% for x in cart.lines %}
+  {% set c = catalog.cover(x.product, x.variant.color_key) %}
+  <li>
+    <a class="line-photo" href="{{ url('/' ~ locale ~ '/p/' ~ x.product.slug ~ '?warna=' ~ x.variant.color_key) }}">{{ m.backdrop_svg(backdrop(x.variant.color_hex)) }}{% if c %}<img src="{{ url('/' ~ c.path ~ '-400.webp') }}" width="400" height="500" alt="">{% endif %}</a>
+    <div class="line-text">
+      <p class="line-name">{{ x.product.text('name', locale) }}</p>
+      <p class="muted">{{ x.variant.color(locale) }}, {{ _(x.variant.size) }}</p>
+      {% if x.notice %}<p class="line-note">{{ _(x.notice, **x.params) }}</p>{% endif %}
+      <form method="post" action="{{ url('/' ~ locale ~ '/cart/item/' ~ x.item.id) }}" hx-post="{{ url('/' ~ locale ~ '/cart/item/' ~ x.item.id) }}" hx-target="closest [data-cart]" class="qty" hx-disabled-elt="find button">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <button name="qty" value="{{ x.item.qty - 1 }}" aria-label="{{ _('Kurangi %(name)s', name=x.product.text('name', locale)) }}">{{ m.icon('minus', 18) }}</button>
+        <span aria-live="polite">{{ x.item.qty }}</span>
+        <button name="qty" value="{{ x.item.qty + 1 }}" aria-label="{{ _('Tambah %(name)s', name=x.product.text('name', locale)) }}" {{ 'disabled' if x.item.qty >= 10 or x.item.qty >= x.variant.available }}>{{ m.icon('plus', 18) }}</button>
+        <button name="qty" value="0" class="remove">{{ _('Hapus') }}</button>
+      </form>
+    </div>
+    <p class="price">{{ x.total|rupiah }}</p>
+  </li>
+  {% endfor %}
+</ul>
+<div class="cart-end">
+  <p class="row"><span>{{ _('Subtotal') }}</span><b class="price">{{ cart.subtotal|rupiah }}</b></p>
+  <p class="hint">{{ _('Ongkir dihitung setelah alamat diisi.') }}</p>
+  {% if cart.lines|selectattr('qty', 'lt', 1)|list %}<p class="alert">{{ _('Hapus barang yang habis untuk melanjutkan.') }}</p>
+  {% else %}<a class="btn wide" href="{{ url('/' ~ locale ~ '/checkout') }}">{{ _('Isi alamat') }}</a>{% endif %}
+</div>
+{% else %}
+<div class="empty"><p>{{ _('Keranjang masih kosong. Lihat produk terbaru.') }}</p><a class="btn" href="{{ url('/' ~ locale ~ '/search') }}">{{ _('Lihat produk') }}</a></div>
+{% endif %}

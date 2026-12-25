@@ -1,0 +1,43 @@
+{% extends "shop/base.html" %}
+{% block title %}{{ _('Pesan') }} · {{ store.name }}{% endblock %}
+{% macro field(name, label, type='text', auto='', mode='', wide=False, hint='') %}
+<label class="field {{ 'wide' if wide }}"><span>{{ label }}</span>
+  <input type="{{ type }}" name="{{ name }}" value="{{ values[name] }}" autocomplete="{{ auto }}" {% if mode %}inputmode="{{ mode }}"{% endif %} required {% if errors[name] is defined %}aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}>
+  {% if errors[name] is defined %}<span class="field-error" id="e-{{ name }}">{{ _(errors[name]) }}</span>{% elif hint %}<span class="hint">{{ hint }}</span>{% endif %}</label>
+{% endmacro %}
+{% block main %}
+<form class="checkout" method="post" novalidate data-once>
+  <input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="idempotency_key" value="{{ key }}">
+  <div class="checkout-main">
+    <h1>{{ _('Pesan') }}</h1>
+    {% if problem %}<p class="alert" role="alert">{{ problem }}</p>{% elif errors %}<p class="alert" role="alert">{{ _('Ada isian yang perlu diperbaiki.') }}</p>{% endif %}
+    <fieldset class="group"><legend>{{ _('Kontak') }}</legend>
+      {{ field('name', _('Nama penerima'), auto='name', wide=True) }}
+      {{ field('email', _('Email'), 'email', 'email', 'email') }}
+      {{ field('phone', _('Nomor HP'), 'tel', 'tel', 'tel', hint=_('Untuk kurir.')) }}
+    </fieldset>
+    <fieldset class="group"><legend>{{ _('Alamat') }}</legend>
+      {{ field('street', _('Jalan dan nomor rumah'), auto='street-address', wide=True) }}
+      {{ field('district', _('Kecamatan'), auto='address-level3') }}
+      {{ field('city', _('Kota atau kabupaten'), auto='address-level2') }}
+      <label class="field"><span>{{ _('Provinsi') }}</span>
+        <select name="province" required autocomplete="address-level1" hx-post="{{ url('/' ~ locale ~ '/checkout/quote') }}" hx-trigger="change" hx-target="#summary" {% if errors.province is defined %}aria-invalid="true" aria-describedby="e-province"{% endif %}>
+          <option value="">{{ _('Pilih provinsi') }}</option>
+          {% for zone, names in provinces.items() %}<optgroup label="{{ _(ZONE_NAMES[zone]) }}">{% for n in names %}<option {{ 'selected' if values.province == n }}>{{ n }}</option>{% endfor %}</optgroup>{% endfor %}
+        </select>{% if errors.province is defined %}<span class="field-error" id="e-province">{{ _(errors.province) }}</span>{% endif %}</label>
+      {{ field('postal_code', _('Kode pos'), auto='postal-code', mode='numeric') }}
+      <label class="field wide"><span>{{ _('Catatan untuk kurir (boleh kosong)') }}</span><input name="note" value="{{ values.note }}" maxlength="200" autocomplete="off"></label>
+    </fieldset>
+    <fieldset class="group"><legend>{{ _('Bayar dengan') }}</legend>
+      <label class="method wide"><input type="radio" checked><span><b>{{ _('Transfer bank') }}</b>
+        <small>{% if banks %}{{ banks|map(attribute='bank_name')|join(', ') }}. {% endif %}{{ _('Batas waktu %(hours)s jam. Toko mencocokkan dengan mutasi rekening.', hours=payments.transfer_hours) }}</small></span></label>
+    </fieldset>
+  </div>
+  <aside class="checkout-side">
+    <details class="summary" open><summary><span>{{ _('Ringkasan') }}</span><b class="price" id="top-total">{{ quote.total|rupiah }}</b>{{ m.icon('down', 18) }}</summary>
+      <div id="summary" hx-post="{{ url('/' ~ locale ~ '/checkout/quote') }}" hx-trigger="change" hx-target="#summary">{% include "partials/summary.html" %}</div></details>
+    <div class="pay-bar"><button class="btn wide">{{ _('Buat pesanan') }}</button>
+      <p class="hint">{{ _('Data ini hanya dipakai untuk mengirim pesananmu.') }} <a href="{{ url('/' ~ locale ~ '/pages/privasi') }}">{{ _('Privasi') }}</a></p></div>
+  </aside>
+</form>
+{% endblock %}

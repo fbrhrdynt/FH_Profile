@@ -1,0 +1,23 @@
+{% extends "shop/base.html" %}
+{% set title = category.name(locale) if category else _('Semua produk') %}
+{% block title %}{{ title }} · {{ store.name }}{% endblock %}
+{% block main %}
+<div class="wrap block listing">
+  <h1>{{ title }}</h1>
+  <form class="filters" method="get" role="search" data-autosubmit>
+    <label class="field grow" id="cari"><span>{{ _('Cari') }}</span><input type="search" name="q" value="{{ q }}" placeholder="{{ _('kemeja, linen, tas') }}" maxlength="80"></label>
+    <label class="field"><span>{{ _('Ukuran') }}</span>
+      <select name="ukuran"><option value="">{{ _('Semua') }}</option>{% for s in sizes %}<option {{ 'selected' if s == ukuran }}>{{ s }}</option>{% endfor %}</select></label>
+    <label class="field"><span>{{ _('Harga') }}</span>
+      <select name="maks"><option value="">{{ _('Semua') }}</option>{% for n in (100000, 200000, 250000) %}<option value="{{ n }}" {{ 'selected' if n == maks }}>{{ _('Sampai %(price)s', price=n|rupiah) }}</option>{% endfor %}</select></label>
+    <label class="field"><span>{{ _('Urutkan') }}</span>
+      <select name="urut">{% for v, t in (('baru', _('Terbaru')), ('termurah', _('Harga terendah')), ('termahal', _('Harga tertinggi'))) %}<option value="{{ v }}" {{ 'selected' if v == urut }}>{{ t }}</option>{% endfor %}</select></label>
+    <button class="btn quiet">{{ _('Terapkan') }}</button>
+  </form>
+  {% if products %}
+  <ul class="grid">{% for p in products %}{% call m.card(p, locale) %}{{ _('Habis') }}{% endcall %}{% endfor %}</ul>
+  {% else %}
+  <div class="empty"><p>{{ _('Tidak ada produk yang cocok dengan pilihan ini.') }}</p><a class="btn quiet" href="{{ url(path) }}">{{ _('Hapus filter') }}</a></div>
+  {% endif %}
+</div>
+{% endblock %}
