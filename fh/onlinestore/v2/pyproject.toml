@@ -1,0 +1,56 @@
+[project]
+name = "onlinestore-v2"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic>=1.20",
+  "argon2-cffi>=25.1",
+  "asyncpg>=0.32",
+  "babel>=2.19",
+  "cryptography>=51",
+  "fastapi>=0.168",
+  "httpx>=0.29",
+  "jinja2>=3.1.6",
+  "pillow>=13",
+  "pydantic-settings>=2.16",
+  "pyotp>=2.12",
+  "python-multipart>=0.0.37",
+  "qrcode>=8.3",
+  "sqlalchemy[asyncio]>=2.1",
+  "uvicorn>=0.58",
+  "webauthn>=3.1",
+]
+
+[dependency-groups]
+dev = ["mypy", "playwright", "pytest", "pytest-asyncio", "ruff"]
+# Only needed to rebuild the sample 3D garments.
+garments = ["embreex", "numba", "scipy", "shapely", "trimesh"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["prototype", "preview", ".work"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "S"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"migrations/*" = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+exclude = ["prototype/", "preview/", ".work/", "migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["qrcode.*", "babel.*", "asyncpg.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
