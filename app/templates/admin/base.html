@@ -1,0 +1,61 @@
+{% import "partials/macros.html" as m with context %}{% import "admin/_m.html" as a with context %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+  <title>{% block title %}Admin{% endblock %} · {{ store.name }}</title>
+  <meta name="theme-color" content="{{ theme.bg }}">
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false}'>
+  <link rel="preload" href="{{ asset('fonts/dm-sans.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ theme_url }}"><link rel="stylesheet" href="{{ asset('css/base.css') }}"><link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+  <style nonce="{{ nonce }}">@font-face{font-family:"DM Sans";src:url("{{ asset('fonts/dm-sans.woff2') }}") format("woff2");font-weight:400 800;font-display:swap}@font-face{font-family:"Archivo Black";src:url("{{ asset('fonts/archivo-black.woff2') }}") format("woff2");font-display:swap}</style>
+  <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+  <script nonce="{{ nonce }}">document.documentElement.classList.add("js")</script>
+  <script src="{{ asset('js/htmx.min.js') }}" defer></script>
+  <script type="module" src="{{ asset('js/admin.js') }}"></script>
+</head>
+<body class="{{ 'desk' if user is defined else 'gate' }}" hx-headers='{"X-CSRF-Token":"{{ csrf }}"}' data-csrf="{{ csrf }}" data-admin="{{ url('/admin') }}"
+  data-offline="{{ _('Koneksi terputus. Belum ada yang berubah, coba sekali lagi.') }}">
+<div class="progress" data-progress hidden></div>
+{% if user is defined %}
+{% set main_nav = [('/admin/', _('Ringkasan'), 'home'), ('/admin/orders', _('Pesanan'), 'receipt'), ('/admin/products', _('Produk'), 'shirt'), ('/admin/vouchers', _('Voucher'), 'ticket')] %}
+{% set shop_nav = [('/admin/categories', _('Kategori'), 'tags'), ('/admin/payments', _('Pembayaran'), 'card'), ('/admin/shipping', _('Pengiriman'), 'truck'), ('/admin/appearance', _('Tampilan'), 'palette'), ('/admin/pages', _('Halaman'), 'file'), ('/admin/store', _('Info toko'), 'store')] if user.role != 'staff' else [] %}
+{% set safe_nav = [('/admin/security', _('Keamanan'), 'shield')] + ([('/admin/users', _('Staf'), 'users'), ('/admin/audit', _('Riwayat'), 'history')] if user.role == 'owner' else []) %}
+{% macro links(items) %}{% for href, label, ico in items %}<a href="{{ url(href) }}" {% if path == href or (href != '/admin/' and path.startswith(href)) %}aria-current="page"{% endif %}>{{ m.icon(ico, 20) }}<span>{{ label }}</span></a>{% endfor %}{% endmacro %}
+<a class="skip" href="#isi">{{ _('Langsung ke isi') }}</a>
+<aside class="side">
+  <a class="side-name" href="{{ url('/admin/') }}">{{ store.name }}</a>
+  <button type="button" class="find-open" data-find-open>{{ m.icon('search', 18) }}<span>{{ _('Cari') }}</span><kbd>Ctrl K</kbd></button>
+  <nav aria-label="{{ _('Utama') }}">{{ links(main_nav) }}</nav>
+  {% if shop_nav %}<h2>{{ _('Toko') }}</h2><nav aria-label="{{ _('Toko') }}">{{ links(shop_nav) }}</nav>{% endif %}
+  <h2>{{ _('Akun') }}</h2><nav aria-label="{{ _('Akun') }}">{{ links(safe_nav) }}</nav>
+  <div class="side-end">
+    <a href="{{ url('/id/') }}" target="_blank" rel="noopener">{{ m.icon('open', 20) }}<span>{{ _('Buka toko') }}</span></a>
+    <form method="post" action="{{ url('/admin/logout') }}">{{ a.token() }}<button>{{ m.icon('out', 20) }}<span>{{ _('Keluar') }}</span></button></form>
+  </div>
+</aside>
+<header class="mobile-top"><a class="side-name" href="{{ url('/admin/') }}">{{ store.name }}</a><button type="button" class="tool" data-find-open aria-label="{{ _('Cari') }}">{{ m.icon('search') }}</button></header>
+<nav class="tabbar" aria-label="{{ _('Utama') }}">{{ links(main_nav) }}<button type="button" data-dialog="more" aria-haspopup="dialog">{{ m.icon('more', 20) }}<span>{{ _('Lainnya') }}</span></button></nav>
+<dialog id="more" class="sheet" aria-label="{{ _('Menu lainnya') }}"><nav>{{ links(shop_nav + safe_nav) }}<a href="{{ url('/id/') }}">{{ m.icon('open', 20) }}<span>{{ _('Buka toko') }}</span></a></nav>
+  <form method="post" action="{{ url('/admin/logout') }}">{{ a.token() }}<button>{{ m.icon('out', 20) }}<span>{{ _('Keluar') }}</span></button></form></dialog>
+{% endif %}
+<main id="isi" {% block main_attrs %}{% endblock %}>
+  {% if error is defined and error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+  {% block main %}{% endblock %}
+</main>
+{% if user is defined %}
+<dialog id="panel" class="panel" aria-label="{{ _('Rincian pesanan') }}"><div id="panel-body"></div></dialog>
+<template id="panel-wait"><div class="wait" aria-label="{{ _('Memuat') }}"><i></i><i></i><i></i><i></i></div></template>
+<dialog id="find" class="find" aria-label="{{ _('Cari') }}">
+  <label class="find-box">{{ m.icon('search') }}<span class="sr">{{ _('Cari pesanan, produk, atau menu') }}</span><input type="search" name="q" autocomplete="off" placeholder="{{ _('Nomor pesanan, nama, produk, atau menu') }}" hx-get="{{ url('/admin/find') }}" hx-trigger="input changed delay:180ms" hx-target="#find-out" hx-sync="this:replace"></label>
+  <div id="find-out">{% for href, label, ico in main_nav + shop_nav + safe_nav %}<a class="find-item" data-menu href="{{ url(href) }}">{{ m.icon(ico, 20) }}<span>{{ label }}</span></a>{% endfor %}</div>
+</dialog>
+<dialog id="ask" class="ask"><p id="ask-text"></p><div class="ask-end"><button type="button" class="btn ghost" data-no>{{ _('Kembali') }}</button><button type="button" class="btn" data-yes></button></div></dialog>
+<dialog id="identity" class="ask" aria-labelledby="identity-title"><h2 id="identity-title">{{ _('Pastikan ini kamu') }}</h2><p>{{ _('Perubahan ini menyangkut uang atau keamanan akun.') }}</p>
+  <button type="button" class="btn wide" data-identity-passkey hidden>{{ m.icon('finger') }}{{ _('Pakai passkey') }}</button>
+  <details data-identity-password><summary>{{ _('Pakai password dan authenticator') }}</summary><form class="stack">{{ a.field('password', _('Password'), type='password', attrs='autocomplete="current-password" required') }}{{ a.field('code', _('Kode authenticator'), attrs='inputmode="numeric" autocomplete="one-time-code" required') }}<button class="btn quiet">{{ _('Lanjut') }}</button></form></details>
+  <p class="field-error" role="alert" data-identity-error></p><button type="button" class="btn ghost" data-no>{{ _('Batal') }}</button></dialog>
+{% endif %}
+<p class="toast" role="status" aria-live="polite" data-toast {% if saved is defined and saved %}data-now="{{ _('Tersimpan') }}"{% endif %} hidden></p>
+</body>
+</html>

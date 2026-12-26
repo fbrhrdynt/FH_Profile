@@ -1,0 +1,5 @@
+{% extends "shop/base.html" %}
+{% block title %}{{ code }} · {{ store.name }}{% endblock %}
+{% block main %}<div class="narrow"><h1>{% if code == 429 %}{{ _('Terlalu banyak permintaan') }}{% elif code == 403 %}{{ _('Halaman ini tidak bisa dibuka') }}{% else %}{{ _('Halaman tidak ditemukan') }}{% endif %}</h1>
+<p>{% if code == 429 %}{{ _('Tunggu sebentar, lalu coba lagi.') }}{% elif code == 403 %}{{ _('Sesi mungkin sudah berakhir. Muat ulang halaman sebelumnya dan coba lagi.') }}{% else %}{{ _('Tautannya mungkin sudah berubah, atau produknya tidak dijual lagi.') }}{% endif %}</p>
+<a class="button primary" href="{{ url('/' ~ locale ~ '/') }}">{{ _('Ke beranda') }}</a></div>{% endblock %}

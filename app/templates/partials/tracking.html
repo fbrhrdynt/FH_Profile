@@ -1,0 +1,1 @@
+{% if parcel %}<h2>{{ _('Perjalanan paket') }}</h2>{% if parcel.status %}<p><span class="badge badge-{{ 'success' if parcel.delivered else 'info' }}">{{ parcel.status }}</span></p>{% endif %}<ol class="timeline">{% for e in parcel.events[:12] %}<li><time>{{ e.at }}</time><span>{{ e.text }}{% if e.city %}, {{ e.city|title }}{% endif %}</span></li>{% endfor %}</ol>{% endif %}

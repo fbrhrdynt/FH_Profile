@@ -1,0 +1,5 @@
+{% extends "admin/base.html" %}{% block title %}{{ _('Akun siap') }}{% endblock %}
+{% block main %}<div class="gate-form"><h1>{{ _('Akunmu siap') }}</h1>
+<section class="stack" data-passkey-add data-then="{{ url('/admin/') }}" hidden><p>{{ _('Pasang passkey supaya berikutnya cukup sidik jari atau wajah.') }}</p><button type="button" class="btn wide">{{ m.icon('finger') }}{{ _('Pasang passkey') }}</button><p class="field-error" role="alert"></p></section>
+<h2>{{ _('Simpan kode cadangan ini') }}</h2><p>{{ _('Tiap kode bisa dipakai sekali untuk masuk kalau HP kamu hilang. Kode ini tidak akan ditampilkan lagi.') }}</p>
+<ul class="codes">{% for c in codes %}<li><code>{{ c }}</code></li>{% endfor %}</ul><button type="button" class="btn quiet" data-copy="{{ codes|join('\n') }}">{{ m.icon('copy', 18) }}{{ _('Salin semua') }}</button><a class="btn ghost" href="{{ url('/admin/') }}">{{ _('Lanjut ke admin') }}</a></div>{% endblock %}

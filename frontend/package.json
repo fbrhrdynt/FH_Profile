@@ -1,0 +1,10 @@
+{
+  "name": "onlinestore-viewer3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild viewer3d.js --bundle --minify --format=esm --target=es2021 --outfile=../app/static/js/viewer3d.js"
+  },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

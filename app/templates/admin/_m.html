@@ -1,0 +1,10 @@
+{% import "partials/macros.html" as m with context %}
+{% set STOP_TEXT = {"review": _("Cek transfer"), "pending_payment": _("Menunggu bayar"), "paid": _("Siapkan"), "processing": _("Isi resi"), "shipped": _("Dalam perjalanan")} %}
+{% macro token() %}<input type="hidden" name="_csrf" value="{{ csrf }}">{% endmacro %}
+{% macro state(o) %}{% set k = 'review' if o.status == 'pending_payment' and o.payment.status == 'review' else o.status %}
+<span class="state state-{{ k }}">{{ _('Cek transfer') if k == 'review' else _(STATUS_TEXT[k]) }}</span>{% endmacro %}
+{% macro thumbs(o) %}<span class="thumbs">{% for i in o.items[:3] %}<span>{% if i.image %}<img src="{{ url('/' ~ i.image ~ '-400.webp') }}" width="400" height="500" alt="" loading="lazy">{% endif %}</span>{% endfor %}</span>{% endmacro %}
+{% macro switch(name, label, on=False, hint='', value='true') %}<label class="switch"><input type="checkbox" role="switch" name="{{ name }}" value="{{ value }}" {{ 'checked' if on }}><span class="switch-track" aria-hidden="true"></span><span class="switch-text">{{ label }}{% if hint %}<small>{{ hint }}</small>{% endif %}</span></label>{% endmacro %}
+{% macro field(name, label, value='', type='text', hint='', cls='', attrs='') %}<label class="field {{ cls }}"><span>{{ label }}</span><input type="{{ type }}" name="{{ name }}" value="{{ value }}" {{ attrs|safe }}>{% if hint %}<span class="hint">{{ hint }}</span>{% endif %}</label>{% endmacro %}
+{% macro rupiah_field(name, label, value='', hint='', attrs='') %}<label class="field"><span>{{ label }}</span><span class="affix"><i>Rp</i><input name="{{ name }}" value="{{ value }}" inputmode="numeric" data-money {{ attrs|safe }}></span>{% if hint %}<span class="hint">{{ hint }}</span>{% endif %}</label>{% endmacro %}
+{% macro savebar(label) %}<div class="savebar" data-savebar><p>{{ _('Ada perubahan yang belum disimpan') }}</p><button type="reset" class="btn ghost">{{ _('Batalkan') }}</button><button class="btn">{{ label }}</button></div>{% endmacro %}

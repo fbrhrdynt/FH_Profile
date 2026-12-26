@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}{% block title %}{{ _('Masuk') }}{% endblock %}
+{% block main %}
+<div class="gate-form"><p class="side-name">{{ store.name }}</p><h1>{{ _('Masuk ke admin') }}</h1>
+  <div class="gate-passkey" data-passkey-login hidden><button type="button" class="btn wide">{{ m.icon('finger') }}{{ _('Masuk dengan passkey') }}</button><p class="hint">{{ _('Pakai sidik jari, wajah, atau PIN perangkat ini.') }}</p><p class="field-error" role="alert"></p></div>
+  <details class="gate-password" {{ 'open' if error }} data-password-login><summary>{{ _('Pakai password dan authenticator') }}{{ m.icon('down', 18) }}</summary>
+  <form method="post" class="stack">{{ a.token() }}{{ a.field('email', _('Email'), email, 'email', attrs='autocomplete="username webauthn" required') }}{{ a.field('password', _('Password'), type='password', attrs='autocomplete="current-password" required') }}{{ a.field('code', _('Kode authenticator'), hint=_('6 angka dari aplikasi, atau satu kode cadangan.'), attrs='inputmode="numeric" autocomplete="one-time-code" required') }}<button class="btn quiet">{{ _('Masuk') }}</button></form></details></div>
+{% set c = catalog.cover(lead) if lead else None %}
+<div class="gate-photo" aria-hidden="true">{% if c %}{{ m.backdrop_svg(backdrop(lead.variants[0].color_hex)) }}<img src="{{ url('/' ~ c.path ~ '-1600.webp') }}" width="{{ c.width }}" height="{{ c.height }}" alt="">{% endif %}
+  <svg class="gate-tape" width="100%" height="56"><defs><pattern id="t" width="100" height="56" patternUnits="userSpaceOnUse">{% for i in range(10) %}<path d="M{{ i * 10 + 1 }} 0v{{ 26 if i == 0 else (17 if i == 5 else 10) }}"/>{% endfor %}</pattern></defs><rect width="100%" height="56" fill="url(#t)"/></svg></div>{% endblock %}
