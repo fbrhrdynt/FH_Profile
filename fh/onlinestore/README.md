@@ -1,10 +1,9 @@
-# Online Store
+# Online store
 
-Fashion store (FastAPI, PostgreSQL, Jinja2, HTMX, Three.js) served at https://febro.id/fh/onlinestore/.
+| Folder | Address | What it is |
+|---|---|---|
+| `v1/` | https://febro.id/fh/onlinestore/v1/ | The running shop: FastAPI, PostgreSQL db `onlinestore`, systemd `onlinestore`, port 3245 |
+| `v2/` | https://febro.id/fh/onlinestore/v2/ | "LABEL 01" prototype supplied by the owner. Static files from `v2/preview/dist`, no server, no login, orders stay in the visitor's browser |
 
-- Run, test and deploy commands: `CLAUDE.md`
-- What is built and what is not: `docs/ROADMAP.md`
-- Where the build differs from the original plan: `docs/DECISIONS.md`
-- Server files: `deploy/onlinestore.service`, `deploy/nginx-location.conf`
-- Admin: `/fh/onlinestore/admin/` (create the owner with `python -m app.cli create-owner EMAIL`)
-- Uploads live in `data/` (not in git). Transfer receipts are in `data/private`, never served directly.
+Old links under `/fh/onlinestore/` redirect to v1. nginx blocks: `v1/deploy/nginx-location.conf`.
+Rebuild v2 with `cd v2/preview && npm install --ignore-scripts && npm run build`. `v2/backend` is not deployed: it has no HTTP API.
