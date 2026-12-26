@@ -45,5 +45,14 @@ def pick_locale(cookie: str | None, accept: str) -> str:
     return DEFAULT
 
 
+def ago_text(value: datetime) -> str:
+    """Admin only, so Indonesian."""
+    minutes = int((datetime.now(ZONE) - value).total_seconds()) // 60
+    for size, unit in ((1440, "hari"), (60, "jam"), (1, "menit")):
+        if minutes >= size:
+            return f"{minutes // size} {unit}"
+    return "baru saja"
+
+
 def date_text(value: datetime, locale: str) -> str:
     return format_datetime(value.astimezone(ZONE), "d MMMM y, HH.mm 'WIB'", locale=locale)

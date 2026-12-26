@@ -1,22 +1,2 @@
 {% extends "admin/base.html" %}{% block title %}{{ order.number }}{% endblock %}
-{% macro act(name) %}<form method="post" action="{{ url('/admin/orders/' ~ order.id ~ '/' ~ name) }}" class="stack" {% if caller %}{% endif %}><input type="hidden" name="_csrf" value="{{ csrf }}">{{ caller() }}</form>{% endmacro %}
-{% block main %}{% set p = order.payment %}
-<p><a href="{{ url('/admin/orders') }}">{{ _('Semua pesanan') }}</a></p>
-<h1>{{ order.number }}</h1><p>{{ _(STATUS_TEXT[order.status]) }}. {{ _('Dibuat %(time)s', time=when(order.created_at)) }}</p>
-<div class="two"><div>
-{% if p.status == 'review' %}<section class="panel"><h2>{{ _('Cocokkan dengan mutasi bank') }}</h2>
-<p>{{ _('Harus masuk persis') }} <b class="price">{{ p.amount|rupiah }}</b>. {{ _('Bukti saja tidak cukup.') }}</p>
-{% for f in p.proofs if f.status == 'waiting' %}<a href="{{ url('/admin/orders/' ~ order.id ~ '/proof/' ~ f.id) }}" target="_blank" rel="noopener"><img class="proof-img" src="{{ url('/admin/orders/' ~ order.id ~ '/proof/' ~ f.id) }}" alt="{{ _('Bukti transfer') }}"></a>{% endfor %}</section>{% endif %}
-{% if user.role != 'staff' and order.status in ('pending_payment', 'expired') %}<section class="panel">
-{% call act('approve') %}<button class="btn" data-confirm="{{ _('Tandai %(number)s lunas sebesar %(amount)s?', number=order.number, amount=p.amount|rupiah) }}">{{ _('Uang sudah masuk') }}</button>{% endcall %}
-{% if p.status == 'review' %}{% call act('reject') %}<label class="field"><span>{{ _('Alasan penolakan (dibaca pembeli)') }}</span><input name="note" maxlength="300" required></label><button class="btn quiet">{{ _('Tolak bukti') }}</button>{% endcall %}{% endif %}
-{% if order.status == 'pending_payment' %}{% call act('cancel') %}<button class="btn danger" data-confirm="{{ _('Batalkan %(number)s? Stoknya dilepas.', number=order.number) }}">{{ _('Batalkan pesanan') }}</button>{% endcall %}{% endif %}</section>{% endif %}
-{% if order.status == 'paid' %}<section class="panel">{% call act('process') %}<button class="btn quiet">{{ _('Mulai siapkan') }}</button>{% endcall %}</section>{% endif %}
-{% if order.status in ('paid', 'processing') %}<section class="panel"><h2>{{ _('Kirim') }}</h2>{% call act('ship') %}<label class="field"><span>{{ _('Kurir') }}</span><input name="courier" required placeholder="JNE"></label><label class="field"><span>{{ _('Nomor resi') }}</span><input name="tracking" required></label><button class="btn">{{ _('Simpan resi dan tandai dikirim') }}</button>{% endcall %}</section>{% endif %}
-{% if order.status == 'shipped' %}<section class="panel"><p>{{ order.shipment.courier }} {{ order.shipment.tracking_number }}</p>{% call act('complete') %}<button class="btn">{{ _('Tandai selesai') }}</button>{% endcall %}</section>{% endif %}
-<h2>{{ _('Isi pesanan') }}</h2><table class="table"><tbody>{% for i in order.items %}<tr><td>{{ i.name }}<br><span class="muted">{{ i.color }}, {{ i.size }}. {{ i.sku }}</span></td><td class="num">{{ i.qty }}</td><td class="num">{{ (i.price * i.qty)|rupiah }}</td></tr>{% endfor %}
-{% for label, v in ((_('Subtotal'), order.subtotal), (_('Potongan voucher'), -order.product_discount), (_('Ongkir'), order.shipping_cost), (_('Potongan ongkir'), -order.shipping_discount), (_('Kode unik'), order.fee_total)) if v %}<tr><td colspan="2">{{ label }}</td><td class="num">{{ v|rupiah }}</td></tr>{% endfor %}
-<tr><th colspan="2">{{ _('Total') }}</th><td class="num"><b>{{ order.grand_total|rupiah }}</b></td></tr></tbody></table></div>
-<div><h2>{{ _('Kirim ke') }}</h2><address>{{ order.contact.name }}<br>{{ order.address.street }}<br>{{ order.address.district }}, {{ order.address.city }}<br>{{ order.address.province }} {{ order.address.postal_code }}{% if order.address.note %}<br>{{ _('Catatan: %(note)s', note=order.address.note) }}{% endif %}</address>
-<p><a href="https://wa.me/{{ order.contact.phone }}">+{{ order.contact.phone }}</a><br><a href="mailto:{{ order.contact.email }}">{{ order.contact.email }}</a></p>
-{% if order.utm %}<h2>{{ _('Datang dari') }}</h2><dl class="kv">{% for k, v in order.utm.last.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>{% endif %}</div></div>{% endblock %}
+{% block main %}<p class="back"><a href="{{ url('/admin/orders') }}">{{ m.icon('left', 18) }}{{ _('Semua pesanan') }}</a></p><div class="order-page" id="order-page">{% set error = '' %}{% include "admin/_order.html" %}</div>{% endblock %}

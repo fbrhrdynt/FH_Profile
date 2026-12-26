@@ -29,7 +29,7 @@ Toko online fashion (baju dan produk lain) dengan FastAPI. Pembeli kebanyakan da
 3. Status "lunas" hanya berasal dari webhook terverifikasi yang dicek ulang ke API gateway, atau verifikasi admin untuk transfer manual. Redirect browser bukan bukti bayar.
 4. Data kartu tidak pernah menyentuh server ini.
 5. Secret gateway dienkripsi di database, tidak pernah dirender ulang ke HTML atau masuk log.
-6. Semua POST memakai CSRF (kecuali webhook, yang diverifikasi signature). Admin wajib password + TOTP.
+6. Semua POST memakai CSRF (kecuali webhook, yang diverifikasi signature). Admin masuk dengan passkey (verifikasi pengguna wajib) atau password + TOTP.
 7. Semua teks UI lewat i18n. Semua warna lewat token CSS.
 8. Untuk API pihak ketiga (Midtrans, DOKU, Biteship, Meta, TikTok), baca dokumentasi resmi terbaru sebelum menulis integrasi. Jangan menulis dari ingatan.
 9. Jangan menyatakan selesai untuk sesuatu yang belum dijalankan dan diuji. Sebutkan apa yang belum.
@@ -55,6 +55,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.lock
 (cd frontend && npm install && npm run build)    # hanya bila viewer3d.js berubah
 sudo systemctl restart onlinestore               # menerapkan perubahan kode
 ```
+
+Kerjakan perubahan besar di salinan `.work/dev` dengan database `onlinestore_dev`: Jinja membaca template langsung dari folder ini, jadi suntingan di sini langsung tampil. Database `onlinestore` berisi data asli dan tidak boleh direset.
 
 Folder ini langsung dipakai produksi (febro.id/fh/onlinestore). Keputusan yang berbeda dari rancangan awal ada di `docs/DECISIONS.md`.
 

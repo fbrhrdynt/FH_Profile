@@ -107,12 +107,14 @@ Satu kolom. `autocomplete` dan `inputmode` diisi. Error muncul di bawah field, i
 ```
 
 ## Admin
-- Sidebar di desktop, menu bawah/drawer di HP.
-- Daftar berupa tabel padat (di HP jadi baris ringkas), filter tersimpan di URL, paginasi server.
-- Form produk: simpan draft otomatis di browser, indikator "Tersimpan", upload per file dengan progres dan coba lagi.
-- Tampilan: kontrol di kiri, pratinjau toko di kanan (bingkai HP).
-- Kunci rahasia: field kosong, keterangan "tersimpan, berakhiran ab12".
-- Aksi berbahaya meminta konfirmasi yang menyebut objeknya.
+- Sidebar di desktop, bilah menu bawah + lembar "Lainnya" di HP. Ctrl K membuka pencarian pesanan, produk, dan menu.
+- Ringkasan dibuka dengan jalur pesanan dan antrean kerja. Grafik penjualan ada di bawahnya.
+- Pesanan terbuka di panel samping. Alamat yang sama juga halaman penuh, jadi bisa dibuka di tab baru.
+- Stok berupa matriks warna × ukuran. Form mengirim angka yang dilihat dan angka baru, lalu server menerapkan selisihnya.
+- Bar simpan muncul hanya kalau ada perubahan (Ctrl S menyimpan). Isian produk disimpan sementara di browser.
+- Unggah foto satu per satu dengan coba lagi, dikecilkan di browser. Urutan foto diubah dengan digeser atau tombol bintang.
+- Aksi berbahaya meminta konfirmasi yang menyebut objeknya. Aksi uang dan keamanan meminta passkey.
+- Kuning hanya untuk pita ukur dan voucher.
 
 ## Komponen dan state
 

@@ -28,6 +28,7 @@ async def tick() -> None:
                     log.info("expired %s orders", n)
                 await db.execute(delete(models.Cart).where(models.Cart.expires_at < now()))
                 await db.execute(delete(models.AdminSession).where(models.AdminSession.expires_at < now()))
+                await db.execute(delete(models.AuthChallenge).where(models.AuthChallenge.expires_at < now()))
                 await db.commit()
             await ratelimit.sweep()
         finally:

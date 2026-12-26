@@ -16,10 +16,12 @@ from app.core.i18n import LOCALES, pick_locale
 from app.core.security import new_token
 from app.db import DB, SessionLocal
 from app.modules.auth.routes_admin import router as auth_admin
+from app.modules.auth.routes_security import router as security_admin
 from app.modules.cart.routes_shop import router as cart_shop
 from app.modules.catalog.routes_admin import router as catalog_admin
 from app.modules.catalog.routes_shop import router as catalog_shop
 from app.modules.checkout.routes_shop import router as checkout_shop
+from app.modules.desk.routes_admin import router as desk_admin
 from app.modules.media.service import media_dir
 from app.modules.orders.routes_admin import router as orders_admin
 from app.modules.orders.routes_shop import router as orders_shop
@@ -28,7 +30,7 @@ from app.modules.settings.routes_admin import router as settings_admin
 from app.modules.settings.schemas import Theme
 from app.modules.settings.service import load, theme_css
 from app.modules.vouchers.routes_admin import router as vouchers_admin
-from app.web import LANG, ROOT, VISITOR, LoginRequired, new_nonce, render, set_cookie, url
+from app.web import LANG, ROOT, VISITOR, ConfirmRequired, LoginRequired, new_nonce, render, set_cookie, url
 
 log = logging.getLogger("onlinestore")
 __all__ = ["app", "models"]
@@ -47,7 +49,16 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=ROOT / "static"))
 app.mount("/media", StaticFiles(directory=media_dir()))
-for r in (auth_admin, catalog_admin, orders_admin, payments_admin, settings_admin, vouchers_admin):
+for r in (
+    auth_admin,
+    security_admin,
+    desk_admin,
+    catalog_admin,
+    orders_admin,
+    payments_admin,
+    settings_admin,
+    vouchers_admin,
+):
     app.include_router(r)
 
 
@@ -89,6 +100,12 @@ async def to_login(request: Request, _: LoginRequired) -> Response:
     if request.headers.get("hx-request"):
         return Response(status_code=204, headers={"HX-Redirect": url("/admin/login")})
     return RedirectResponse(url("/admin/login"), 303)
+
+
+@app.exception_handler(ConfirmRequired)
+async def to_confirm(request: Request, _: ConfirmRequired) -> Response:
+    """The admin script opens the identity check and sends the request again."""
+    return JSONResponse({"error": "Pastikan ini kamu dulu, lalu ulangi."}, 403, {"X-Confirm": "1"})
 
 
 async def error_page(request: Request, code: int) -> Response:

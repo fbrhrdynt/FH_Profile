@@ -10,7 +10,7 @@ from app.modules.orders.routes_admin import STATUS_TEXT
 
 APP = Path(__file__).resolve().parents[1] / "app"
 CALL = re.compile(r"""\b_\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")""")
-ADMIN_ONLY = ("routes_admin.py", "auth/service.py", "settings/schemas.py", "media/service.py")
+ADMIN_ONLY = ("routes_admin.py", "auth/service.py", "auth/passkeys.py", "settings/schemas.py", "media/service.py")
 
 
 def shop_messages() -> set[str]:

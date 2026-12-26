@@ -3,7 +3,7 @@ import uuid
 from datetime import timedelta
 
 import pyotp
-from fastapi import HTTPException, Request
+from fastapi import Request
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,6 +16,8 @@ from app.modules.auth.models import AdminSession, AdminUser, RecoveryCode
 IDLE = timedelta(minutes=30)
 LONGEST = timedelta(hours=12)
 SETUP_LIFETIME = timedelta(hours=48)
+CONFIRM_WINDOW = timedelta(minutes=5)
+LOGIN_WINDOW = timedelta(minutes=10)
 WRONG = "Email, password, atau kode salah."
 
 
@@ -65,8 +67,7 @@ async def finish_setup(db: AsyncSession, user: AdminUser, password: str, code: s
     user.failed_logins, user.locked_until = 0, None
     await db.execute(delete(RecoveryCode).where(RecoveryCode.user_id == user.id))
     await db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))
-    codes = [f"{secrets.token_hex(3)}-{secrets.token_hex(3)}" for _ in range(8)]
-    db.add_all(RecoveryCode(user_id=user.id, code_hash=token_hash(c)) for c in codes)
+    codes = recovery_codes(db, user)
     await db.commit()
     return codes
 
@@ -88,6 +89,12 @@ async def login(db: AsyncSession, request: Request, email: str, password: str, c
         await db.commit()
         raise ShopError(WRONG)
     user.failed_logins, user.locked_until = 0, None
+    token = open_session(db, request, user)
+    await db.commit()
+    return token
+
+
+def open_session(db: AsyncSession, request: Request, user: AdminUser) -> str:
     token = new_token()
     db.add(
         AdminSession(
@@ -99,7 +106,6 @@ async def login(db: AsyncSession, request: Request, email: str, password: str, c
             user_agent=request.headers.get("user-agent", "")[:200],
         )
     )
-    await db.commit()
     return token
 
 
@@ -136,12 +142,42 @@ async def logout(db: AsyncSession, token: str) -> None:
     await db.commit()
 
 
-async def confirm(db: AsyncSession, user_id: uuid.UUID, password: str, code: str) -> None:
-    """Asked again before bank accounts change, so a stolen session is not enough."""
-    user = await db.scalar(
-        select(AdminUser).where(AdminUser.id == user_id).with_for_update().execution_options(populate_existing=True)
-    )
-    if user is None:
-        raise HTTPException(403)
+async def session_of(db: AsyncSession, token: str | None) -> AdminSession | None:
+    return await db.scalar(select(AdminSession).where(AdminSession.token_hash == token_hash(token or "")))
+
+
+async def confirmed(db: AsyncSession, token: str | None, after_login: bool = False) -> bool:
+    """Sensitive changes need fresh proof of identity, so a stolen session is not enough.
+
+    `after_login` also accepts a login from the last few minutes. Only adding a passkey uses it."""
+    s = await session_of(db, token)
+    if s is None:
+        return False
+    if s.confirmed_at and s.confirmed_at > now() - CONFIRM_WINDOW:
+        return True
+    return after_login and s.created_at > now() - LOGIN_WINDOW
+
+
+async def confirm_password(db: AsyncSession, user_id: uuid.UUID, token: str | None, password: str, code: str) -> None:
+    q = select(AdminUser).where(AdminUser.id == user_id).with_for_update().execution_options(populate_existing=True)
+    user = (await db.scalars(q)).one()
     if not check_password(user.password_hash, password) or not accept_code(user, code):
-        raise ShopError("Password atau kode authenticator salah. Rekening tidak diubah.")
+        raise ShopError("Password atau kode authenticator salah.")
+    await mark_confirmed(db, token)
+
+
+async def mark_confirmed(db: AsyncSession, token: str | None) -> None:
+    if s := await session_of(db, token):
+        s.confirmed_at = now()
+    await db.commit()
+
+
+def recovery_codes(db: AsyncSession, user: AdminUser) -> list[str]:
+    codes = [f"{secrets.token_hex(3)}-{secrets.token_hex(3)}" for _ in range(8)]
+    db.add_all(RecoveryCode(user_id=user.id, code_hash=token_hash(c)) for c in codes)
+    return codes
+
+
+async def renew_recovery_codes(db: AsyncSession, user: AdminUser) -> list[str]:
+    await db.execute(delete(RecoveryCode).where(RecoveryCode.user_id == user.id))
+    return recovery_codes(db, user)

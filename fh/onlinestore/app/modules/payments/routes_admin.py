@@ -7,14 +7,13 @@ from pydantic import ValidationError
 from sqlalchemy import select
 
 from app.core.errors import ShopError
-from app.core.ratelimit import client_ip, hit
+from app.core.ratelimit import client_ip
 from app.db import DB
 from app.modules.audit.service import record
-from app.modules.auth import service as auth
 from app.modules.payments.models import BankAccount
 from app.modules.settings.schemas import Payments
 from app.modules.settings.service import load, save
-from app.web import Admin, Manager, Owner, check_csrf, go, render, undo
+from app.web import Admin, Manager, Owner, check_csrf, go, need_confirmation, render, undo
 
 router = APIRouter(prefix="/admin/payments", dependencies=[Depends(check_csrf)])
 
@@ -61,15 +60,12 @@ async def add_bank(
     bank_name: Annotated[str, Form()] = "",
     account_number: Annotated[str, Form()] = "",
     holder_name: Annotated[str, Form()] = "",
-    password: Annotated[str, Form()] = "",
-    code: Annotated[str, Form()] = "",
 ) -> Response:
-    await hit(f"bank:{user.id}", 10, 900)
+    await need_confirmation(request, db)
     digits = account_number.replace(" ", "").replace("-", "")
     try:
         if not bank_name.strip() or not holder_name.strip() or not digits.isdigit() or not 6 <= len(digits) <= 20:
             raise ShopError("Isi nama bank, nomor rekening, dan nama pemilik rekening.")
-        await auth.confirm(db, user.id, password[:200], code)
         b = BankAccount(bank_name=bank_name.strip()[:40], account_number=digits, holder_name=holder_name.strip()[:80])
         db.add(b)
         after = {"bank": b.bank_name, "ending": digits[-4:]}
@@ -86,18 +82,12 @@ async def toggle_bank(
     db: DB,
     user: Owner,
     bank_id: uuid.UUID,
-    password: Annotated[str, Form()] = "",
-    code: Annotated[str, Form()] = "",
 ) -> Response:
-    await hit(f"bank:{user.id}", 10, 900)
     b = await db.get(BankAccount, bank_id)
     if b is None:
         raise HTTPException(404)
-    try:
-        if not b.is_active:
-            await auth.confirm(db, user.id, password[:200], code)
-    except ShopError as e:
-        return await _index(request, db, await undo(db, user), e.message)
+    if not b.is_active:
+        await need_confirmation(request, db)
     b.is_active = not b.is_active
     after = {"active": b.is_active}
     record(db, user, client_ip(request), "bank.toggle", "bank_account", b.account_number[-4:], None, after)

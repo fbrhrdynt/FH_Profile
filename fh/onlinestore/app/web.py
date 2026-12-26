@@ -10,8 +10,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
 from app.config import env
-from app.core.i18n import LOCALES, date_text, translator
-from app.core.money import rupiah
+from app.core.i18n import LOCALES, ago_text, date_text, translator
+from app.core.money import rupiah, short_rupiah
 from app.core.security import same, sign
 from app.db import DB
 from app.modules.auth import service as auth
@@ -53,6 +53,7 @@ templates = Environment(
     lstrip_blocks=True,
 )
 templates.filters["rupiah"] = rupiah
+templates.filters["short"] = short_rupiah
 templates.globals.update(
     url=url,
     asset=lambda p: url(f"/static/{p}?v={_VERSION}"),
@@ -60,6 +61,8 @@ templates.globals.update(
     catalog=catalog,
     WIDTHS=WIDTHS,
     public_url=env().public_url,
+    ago=ago_text,
+    device_name=lambda agent: device_name(agent),
 )
 
 
@@ -132,6 +135,10 @@ def go(path: str, request: Request | None = None) -> Response:
     return RedirectResponse(url(path), 303)
 
 
+def in_place(request: Request) -> bool:
+    return bool(request.headers.get("hx-request"))
+
+
 def trigger(response: Response, **events: object) -> Response:
     response.headers["HX-Trigger"] = json.dumps(events)
     return response
@@ -147,6 +154,25 @@ async def admin_user(request: Request, db: DB) -> AdminUser:
 
 class LoginRequired(Exception):
     pass
+
+
+class ConfirmRequired(Exception):
+    """The admin must prove who they are again before this change."""
+
+
+async def need_confirmation(request: Request, db: DB, after_login: bool = False) -> None:
+    if not await auth.confirmed(db, request.cookies.get(ADMIN), after_login):
+        raise ConfirmRequired
+
+
+def device_name(agent: str) -> str:
+    systems = ("iPhone", "iPad", "Android", "Windows", "Mac OS X", "CrOS", "Linux")
+    browsers = (("Edg", "Edge"), ("OPR", "Opera"), ("Firefox", "Firefox"), ("Chrome", "Chrome"), ("Safari", "Safari"))
+    system = (
+        next((s for s in systems if s in agent), "Perangkat").replace("Mac OS X", "Mac").replace("CrOS", "ChromeOS")
+    )
+    browser = next((name for key, name in browsers if key in agent), "")
+    return f"{system}, {browser}" if browser else system
 
 
 Admin = Annotated[AdminUser, Depends(admin_user)]

@@ -13,7 +13,7 @@ from app.core.errors import ShopError
 from app.core.i18n import catalog
 from app.core.security import decrypt, new_token
 from app.db import SessionLocal, now
-from app.models import Variant
+from app.models import Product, Variant
 from app.modules.auth import service as auth
 from app.modules.auth.models import AdminUser
 from app.modules.cart import service as cart
@@ -348,7 +348,7 @@ async def test_owner_sees_everything_and_handles_an_order(client: httpx.AsyncCli
     public = await client.get(f"/en/order/{decrypt(order.public_token_enc)}")
     assert "JX1" in public.text and "Completed" in public.text
     audit = (await client.get("/admin/audit")).text
-    assert "order.approve" in audit
+    assert "menandai lunas" in audit and order.number in audit
 
 
 async def test_staff_cannot_touch_money_or_settings(client: httpx.AsyncClient, variant: Variant) -> None:
@@ -367,9 +367,53 @@ async def test_staff_cannot_touch_money_or_settings(client: httpx.AsyncClient, v
         assert (await client.post(f"/admin{path}", data={"_csrf": csrf})).status_code == 403, path
 
 
-async def test_bank_account_needs_password_again(client: httpx.AsyncClient) -> None:
+async def test_bank_account_needs_fresh_identity(client: httpx.AsyncClient) -> None:
     await sign_in(client, "owner")
     csrf = token_in((await client.get("/admin/payments")).text)
     data = {"_csrf": csrf, "bank_name": "BCA", "account_number": "99887766", "holder_name": "Penyusup"}
-    r = await client.post("/admin/payments/banks", data={**data, "password": "salah", "code": "000000"})
-    assert r.status_code == 422 and "99887766" not in r.text
+    r = await client.post("/admin/payments/banks", data=data)
+    assert r.status_code == 403 and r.headers["x-confirm"] == "1"
+    wrong = await client.post("/admin/confirm/password", data={"_csrf": csrf, "password": "salah", "code": "000000"})
+    assert wrong.status_code == 422
+    assert (await client.post("/admin/payments/banks", data=data)).status_code == 403
+    assert "99887766" not in (await client.get("/admin/payments")).text
+
+
+async def test_stock_form_applies_only_the_difference(client: httpx.AsyncClient, variant: Variant) -> None:
+    await sign_in(client, "staff")
+    csrf = token_in((await client.get("/admin/orders")).text)
+    await buy(variant, 2)
+    path = f"/admin/products/{variant.product_id}/stock"
+    data = {"_csrf": csrf, "reason": "Barang masuk", f"was_{variant.id}": "5", f"stock_{variant.id}": "9"}
+    assert (await client.post(path, data=data)).status_code == 303
+    assert await stock(variant) == (9, 2)
+    low = {**data, f"was_{variant.id}": "9", f"stock_{variant.id}": "1"}
+    r = await client.post(path, data=low)
+    assert r.status_code == 422 and "sudah dipesan pembeli" in r.text
+    assert await stock(variant) == (9, 2)
+
+
+async def test_new_product_opens_and_goes_live_only_with_a_variant(client: httpx.AsyncClient, variant: Variant) -> None:
+    await sign_in(client, "manager")
+    csrf = token_in((await client.get("/admin/products")).text)
+    async with SessionLocal() as db:
+        cat = (await db.get_one(Product, variant.product_id)).category_id
+    r = await client.post("/admin/products", data={"_csrf": csrf, "name": "Rok Baru", "category": str(cat)})
+    page = r.headers["location"]
+    assert (await client.get(page)).status_code == 200
+    await client.post(f"{page}/status", data={"_csrf": csrf, "live": "true"})
+    assert (await client.get("/id/p/rok-baru")).status_code == 404
+
+
+async def test_order_panel_and_sales(client: httpx.AsyncClient, variant: Variant) -> None:
+    await sign_in(client, "owner")
+    order = await buy(variant)
+    hx = {"hx-request": "true", "x-csrf-token": token_in((await client.get("/admin/orders")).text)}
+    panel = await client.get(f"/admin/orders/{order.id}", headers=hx)
+    assert "<html" not in panel.text and "Sari Contoh" in panel.text
+    done = await client.post(f"/admin/orders/{order.id}/approve", headers=hx)
+    assert done.status_code == 200 and "orders-changed" in done.headers["hx-trigger"]
+    for days in (7, 30, 90):
+        sales = await client.get(f"/admin/sales?days={days}", headers=hx)
+        assert "data-chart" in sales.text and f"{order.grand_total:,}".replace(",", ".") in sales.text
+    assert order.number in (await client.get("/admin/find?q=sari", headers=hx)).text

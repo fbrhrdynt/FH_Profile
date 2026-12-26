@@ -16,7 +16,7 @@ from app.modules.catalog import service as catalog
 from app.modules.catalog.models import Category, Media, Product, ProductTranslation, StockMovement, Variant
 from app.modules.media import service as media
 from app.modules.settings.schemas import HEX
-from app.web import Admin, Manager, check_csrf, go, render, undo
+from app.web import Admin, Manager, check_csrf, go, in_place, render, trigger, undo
 
 router = APIRouter(prefix="/admin/products", dependencies=[Depends(check_csrf)])
 TEXT_FIELDS = ("name", "description", "material", "care")
@@ -170,32 +170,74 @@ async def add_variant(request: Request, db: DB, user: Manager, product_id: uuid.
 
 
 @router.post("/{product_id}/stock")
-async def adjust_stock(
-    request: Request,
-    db: DB,
-    user: Admin,
-    product_id: uuid.UUID,
-    variant: Annotated[uuid.UUID, Form()],
-    delta: Annotated[int, Form(ge=-100_000, le=100_000)],
-    reason: Annotated[str, Form()] = "",
-) -> Response:
-    v = await db.scalar(
-        select(Variant).where(Variant.id == variant, Variant.product_id == product_id).with_for_update()
-    )
-    if v is None:
+async def adjust_stock(request: Request, db: DB, user: Admin, product_id: uuid.UUID) -> Response:
+    """The form sends the count it was shown and the new one. Only the difference is applied,
+    so a sale in between is not undone."""
+    form = await request.form()
+    q = select(Variant).where(Variant.product_id == product_id).order_by(Variant.id).with_for_update()
+    variants = list(await db.scalars(q))
+    if not variants:
         raise HTTPException(404)
-    if not reason.strip():
-        return await _failed(request, db, user, product_id, ShopError("Tulis alasan perubahan stok."))
-    if v.stock_on_hand + delta < v.stock_reserved:
-        e = ShopError(f"Stok tidak bisa di bawah {v.stock_reserved}, karena sudah dipesan pembeli.")
+    changed = 0
+    try:
+        reason = str(form.get("reason", "")).strip()[:120]
+        if not reason:
+            raise ShopError("Pilih alasan perubahan stok.")
+        for v in variants:
+            if f"stock_{v.id}" not in form:
+                continue
+            new = number(form.get(f"stock_{v.id}"), f"Stok {v.sku}", 0, 100_000)
+            delta = new - number(form.get(f"was_{v.id}"), f"Stok {v.sku}", 0, 100_000)
+            if not delta:
+                continue
+            if v.stock_on_hand + delta < v.stock_reserved:
+                raise ShopError(
+                    f"Stok {v.color('id')} {v.size} tidak bisa di bawah {v.stock_reserved}, sudah dipesan pembeli."
+                )
+            v.stock_on_hand += delta
+            db.add(StockMovement(variant_id=v.id, delta=delta, reason=reason, actor_id=user.id))
+            after = {"delta": delta, "reason": reason}
+            record(db, user, client_ip(request), "stock.adjust", "variant", v.sku, None, after)
+            changed += 1
+        await db.commit()
+    except ShopError as e:
+        if in_place(request):
+            await db.rollback()
+            return trigger(Response(status_code=204), toast=e.message)
         return await _failed(request, db, user, product_id, e)
-    v.stock_on_hand += delta
-    db.add(StockMovement(variant_id=v.id, delta=delta, reason=reason.strip()[:120], actor_id=user.id))
-    record(
-        db, user, client_ip(request), "stock.adjust", "variant", v.sku, None, {"delta": delta, "reason": reason[:120]}
-    )
-    await db.commit()
+    if in_place(request):
+        return trigger(
+            Response(status_code=204), **{"stock-changed": True, "toast": f"Stok {changed} varian diperbarui"}
+        )
     return go(f"/admin/products/{product_id}?saved")
+
+
+@router.post("/{product_id}/status")
+async def set_status(
+    request: Request, db: DB, user: Manager, product_id: uuid.UUID, live: Annotated[bool, Form()] = False
+) -> Response:
+    p = await _product(db, product_id)
+    if live and not p.variants:
+        return trigger(Response(status_code=204), toast="Tambahkan varian dulu sebelum produk ditayangkan.")
+    before, p.status = p.status, "active" if live else "draft"
+    record(db, user, client_ip(request), "product.update", "product", p.slug, {"status": before}, {"status": p.status})
+    await db.commit()
+    name = p.text("name", "id")
+    return trigger(Response(status_code=204), toast=f"{name} {'tayang di toko' if live else 'disembunyikan'}")
+
+
+@router.post("/{product_id}/media/order")
+async def order_media(
+    request: Request, db: DB, user: Manager, product_id: uuid.UUID, ids: Annotated[str, Form()] = ""
+) -> Response:
+    p = await _product(db, product_id)
+    wanted = {key: i for i, key in enumerate(ids.split(","))}
+    for m in p.media:
+        if str(m.id) in wanted:
+            m.position = wanted[str(m.id)]
+    record(db, user, client_ip(request), "media.order", "product", p.slug)
+    await db.commit()
+    return trigger(Response(status_code=204), toast="Urutan foto tersimpan")
 
 
 @router.post("/{product_id}/media")

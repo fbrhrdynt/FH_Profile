@@ -10,12 +10,13 @@ from app.core.i18n import translator
 from app.core.ratelimit import client_ip
 from app.db import DB, now
 from app.modules.audit.service import record
+from app.modules.desk.routes_admin import STOPS, stops
 from app.modules.media.service import private_dir
 from app.modules.orders import service as orders
 from app.modules.orders.models import ORDER_STATUS, Order
 from app.modules.payments import service as payments
 from app.modules.payments.models import ManualProof, Payment
-from app.web import Admin, check_csrf, go, render, templates, undo
+from app.web import Admin, check_csrf, go, in_place, render, templates, trigger, undo
 
 router = APIRouter(prefix="/admin/orders", dependencies=[Depends(check_csrf)])
 PER_PAGE = 30
@@ -32,41 +33,53 @@ STATUS_TEXT = {
 templates.globals["STATUS_TEXT"] = STATUS_TEXT
 
 
+DONE_TEXT = {
+    "approve": "Pembayaran %s dicatat lunas",
+    "reject": "Bukti %s ditolak, pembeli bisa mengirim lagi",
+    "cancel": "Pesanan %s dibatalkan",
+    "process": "Pesanan %s mulai disiapkan",
+    "ship": "Resi %s tersimpan",
+    "complete": "Pesanan %s selesai",
+}
+
+
 @router.get("", response_class=HTMLResponse)
 async def index(request: Request, db: DB, user: Admin, status: str = "", q: str = "", page: int = 1) -> Response:
     where: list[ColumnElement[bool]] = []
-    if status == "review":
-        where.append(Order.id.in_(select(Payment.order_id).where(Payment.status == "review")))
+    if status in STOPS:
+        where.append(STOPS[status])
     elif status in ORDER_STATUS:
         where.append(Order.status == status)
     if q.strip():
         like = f"%{q.strip()[:60]}%"
-        where.append(
-            or_(
-                Order.number.ilike(like),
-                Order.contact["name"].astext.ilike(like),
-                Order.contact["email"].astext.ilike(like),
-                Order.contact["phone"].astext.ilike(like),
-            )
-        )
+        contact = (Order.contact[k].astext.ilike(like) for k in ("name", "email", "phone"))
+        where.append(or_(Order.number.ilike(like), *contact))
     page = max(1, min(page, 1000))
     total = await db.scalar(select(func.count()).select_from(Order).where(*where)) or 0
     rows = await db.scalars(
         select(Order).where(*where).order_by(Order.created_at.desc()).limit(PER_PAGE).offset((page - 1) * PER_PAGE)
     )
+    counts = {s: n for s, n in await db.execute(select(Order.status, func.count()).group_by(Order.status))}
+    counts |= {s.key: s.count for s in await stops(db)}
+    template = "admin/_orders.html" if in_place(request) else "admin/orders.html"
     return await render(
-        request, db, "admin/orders.html", user=user,
+        request, db, template, user=user,
         orders=list(rows), status=status, q=q, page=page, pages=-(-total // PER_PAGE), total=total,
+        counts=counts, everything=await db.scalar(select(func.count()).select_from(Order)),
     )  # fmt: skip
 
 
 async def _show(request: Request, db: DB, user: Admin, order_id: uuid.UUID, error: str = "") -> Response:
+    """The same content as a side panel or as its own page."""
     order = await db.get(Order, order_id, populate_existing=True)
     if order is None:
         raise HTTPException(404)
+    panel = in_place(request)
+    template = "admin/_order.html" if panel else "admin/order.html"
     return await render(
-        request, db, "admin/order.html", http_status=422 if error else 200, user=user, order=order, error=error
-    )
+        request, db, template, http_status=422 if error and not panel else 200,
+        user=user, order=order, error=error, panel=panel,
+    )  # fmt: skip
 
 
 @router.get("/{order_id}", response_class=HTMLResponse)
@@ -126,4 +139,7 @@ async def act(
     except ShopError as e:
         fresh = await undo(db, user)
         return await _show(request, db, fresh, order_id, translator("id")(e.message, **e.params))
-    return go(f"/admin/orders/{order_id}", request)
+    if in_place(request):
+        response = await _show(request, db, user, order_id)
+        return trigger(response, **{"orders-changed": True, "toast": DONE_TEXT[action] % order.number})
+    return go(f"/admin/orders/{order_id}")

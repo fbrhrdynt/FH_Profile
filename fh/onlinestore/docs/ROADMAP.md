@@ -7,7 +7,7 @@ Satu fase per sesi (atau beberapa sesi). Lanjut hanya bila kriteria fase sebelum
 | Fase | Selesai | Belum |
 |---|---|---|
 | 0 | Struktur, database, migrasi, i18n, tema, healthz/readyz | CI |
-| 1 | Login + TOTP + kode cadangan, peran, audit, produk, stok, kategori contoh | Kelola kategori dan undang pengguna dari admin |
+| 1 | Passkey, login + TOTP + kode cadangan, peran, audit, produk, stok, kategori contoh | Kelola kategori dan undang pengguna dari admin |
 | 2 | Pemutar + pita ukur, Three.js, unggah frame/GLB, View Transition | Uji di HP asli dan in-app browser |
 | 3 | Keranjang, checkout, voucher, tarif tetap per wilayah, pesan stok, kedaluwarsa | Ongkir otomatis (Biteship), voucher per produk/kategori |
 | 4 | Transfer manual + verifikasi | Midtrans (QRIS, VA, kartu), webhook, rekonsiliasi, email |
