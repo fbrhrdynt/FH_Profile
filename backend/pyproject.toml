@@ -1,0 +1,16 @@
+[project]
+name = "commerce-backend"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.11", "cryptography>=46"]
+# FastAPI, SQLAlchemy 2, psycopg 3, Alembic, redis and RQ are added in M1.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+packages = ["app"]
