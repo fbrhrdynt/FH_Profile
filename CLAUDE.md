@@ -56,7 +56,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.lock
 sudo systemctl restart onlinestore-v2               # menerapkan perubahan kode
 ```
 
-Folder ini langsung dipakai produksi (opsdev.febro.id/klype, port 3246, database `onlinestore_v2`). Jinja membaca template langsung dari sini, jadi kerjakan perubahan besar di salinan. Database produksi tidak boleh direset. Mesinnya berasal dari `../v1`; keduanya berdiri sendiri dan perbaikan harus dipasang di dua tempat.
+Folder ini langsung dipakai produksi (opsdev.febro.id/klype, port 3246, database `onlinestore_v2`). Jinja membaca template langsung dari sini, jadi kerjakan perubahan besar di salinan. Database produksi tidak boleh direset. Mesinnya berasal dari `/opt/febro/fh/onlinestore/v1`; keduanya berdiri sendiri dan perbaikan harus dipasang di dua tempat.
 
 Tambahan v2 dan alasannya ada di `docs/DECISIONS.md`.
 

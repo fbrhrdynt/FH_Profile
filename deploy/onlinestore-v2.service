@@ -5,9 +5,9 @@ After=network.target postgresql.service
 [Service]
 User=ubuntu
 Group=ubuntu
-WorkingDirectory=/opt/febro/fh/onlinestore/v2
-EnvironmentFile=/opt/febro/fh/onlinestore/v2/.env
-ExecStart=/opt/febro/fh/onlinestore/v2/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 3246 --workers 1 --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-server-header --no-access-log --log-level warning
+WorkingDirectory=/opt/dev/klype
+EnvironmentFile=/opt/dev/klype/.env
+ExecStart=/opt/dev/klype/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 3246 --workers 1 --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-server-header --no-access-log --log-level warning
 Restart=on-failure
 RestartSec=5
 # Uploaded media is served by nginx, so it must stay world-readable. data/private is 0700.
@@ -16,7 +16,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=read-only
-ReadWritePaths=/opt/febro/fh/onlinestore/v2/data
+ReadWritePaths=/opt/dev/klype/data
 MemoryMax=350M
 
 [Install]
