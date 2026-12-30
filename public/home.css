@@ -1,0 +1,99 @@
+@font-face { font-family: Archivo; src: url(/fonts/archivo.woff2) format("woff2"); font-weight: 400 760; font-stretch: 90% 118%; font-display: swap; }
+:root {
+  --sky: #c9e0f6; --ink: #17212b; --green: #244c3e; --cream: #f3efd6; --gold: #d8af72; --indigo: #2f2daa; --sun: #ffc93c;
+  --pad: clamp(20px, 5vw, 72px); --thread: 3px; --tx: 27vw;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--sky); color: var(--ink); font: 400 clamp(1.0625rem, .98rem + .35vw, 1.25rem)/1.5 Archivo, "Helvetica Neue", Arial, sans-serif; overflow-x: clip; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 6px; }
+h1, h2 { margin: 0; font-weight: 740; font-stretch: 112%; line-height: .98; letter-spacing: -.025em; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+.defs { position: absolute; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 9; padding: 12px 16px; background: var(--ink); color: #fff; border-radius: 8px; } .skip:focus { top: 12px; }
+
+.top { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 18px var(--pad); }
+.top a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 640; }
+.logo { display: block; height: 44px; width: auto; } .home { display: inline-flex; }
+.top .all:hover, .by a:hover { text-decoration: underline; text-underline-offset: 5px; }
+
+/* Hero: the washing line */
+.hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; overflow: clip; }
+.hero-copy { padding: clamp(84px, 13svh, 132px) var(--pad) 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 6vw; align-items: end; }
+h1 { font-size: clamp(2.7rem, min(7vw, 13svh), 6.6rem); white-space: nowrap; }
+.hero-copy p { max-width: 34ch; padding-bottom: .5em; }
+.yard { position: relative; flex: 1; min-height: 430px; margin-top: 28px; }
+.rope { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.rope path { fill: none; stroke: var(--ink); stroke-width: var(--thread); }
+.hang[hidden] { display: none; }
+.hang { position: absolute; left: 0; top: 0; transform-origin: 50% 0; text-decoration: none; will-change: transform; }
+.peg { position: absolute; z-index: 2; left: 50%; top: -26px; width: 24px; margin-left: -12px; }
+.card { width: clamp(150px, min(var(--cw, 25vw), 42svh), 350px); }
+.spare { width: 24px; }
+.card-in { background: var(--bg); display: flex; flex-direction: column; gap: 14px; padding: clamp(28px, 5svh, 44px) clamp(14px, 1.6vw, 22px) clamp(14px, 1.6vw, 22px); aspect-ratio: 4 / 5; border-radius: 14px; color: var(--fg); overflow: hidden; transition: filter .2s; }
+.card:hover .card-in { filter: brightness(1.09); }
+.card-name { font-weight: 740; font-stretch: 112%; font-size: clamp(1.15rem, 2.1vw, 1.85rem); line-height: 1; letter-spacing: -.02em; }
+.kin-logo { display: flex; align-items: center; font: 700 clamp(1.15rem, 2.1vw, 1.85rem)/1 Georgia, serif; letter-spacing: -.03em; color: var(--cream); }
+.kin-logo i { font-style: normal; font-weight: 400; font-size: 1.15em; margin-right: .22em; } .kin-logo b { color: var(--gold); }
+.klype-logo { width: 62%; height: auto; }
+.mini-tree { flex: 1; min-height: 0; width: 100%; } .mini-tree path { fill: none; stroke: #b9c9a5; stroke-width: 3; } .mini-tree rect { fill: var(--cream); }
+.card-photo { flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: 50% 30%; border-radius: 8px; }
+.go { font-weight: 640; font-size: clamp(.9rem, 1.2vw, 1.1rem); line-height: 1.2; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.thread { position: absolute; left: var(--tx); width: var(--thread); margin-left: calc(var(--thread) / -2); background: var(--line, var(--ink)); }
+.hero .thread { bottom: 0; z-index: -1; } .hero { isolation: isolate; }
+
+/* Scenes: the section is tall, its content stays put while the scroll draws it */
+.scene { position: relative; } .scene:focus { outline: 0; }
+.js .kinroot { height: 280svh; } .js .klype { height: 300svh; }
+.stick { position: relative; min-height: 100svh; overflow: clip; } .js .stick { position: sticky; top: 0; height: 100svh; }
+.button { display: inline-flex; align-items: center; min-height: 54px; padding: 0 26px; border-radius: 12px; font-weight: 680; text-decoration: none; transition: transform .16s cubic-bezier(.2, .8, .3, 1); }
+.button:hover { transform: translateY(-3px); } .button:active { transform: translateY(1px); }
+.copy > * + * { margin-top: 22px; }
+
+/* A project without a scene of its own: its picture hangs beside the words */
+.plain { background: var(--bg); color: var(--fg); min-height: 100svh; display: flex; align-items: center; padding: 120px var(--pad) 80px; overflow: clip; }
+.plain .rope path { stroke: currentColor; } .plain h2 { font-size: clamp(2.6rem, 6vw, 5.4rem); } .plain .copy { width: min(100%, 40vw); } .plain .copy p { max-width: 38ch; }
+.plain .button { background: var(--fg); color: var(--bg); }
+.shot { padding: 10px; background: #fff; border-radius: 14px; width: min(44vw, 78svh); } .shot img { display: block; width: 100%; max-height: 62svh; object-fit: cover; object-position: 50% 0; border-radius: 6px; }
+
+.kinroot { background: var(--green); color: var(--cream); --line: #b9c9a5; }
+.kinroot .stick { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 5vw; padding: 0 var(--pad); }
+.kinroot h2 { font: 400 clamp(2.4rem, 5vw, 4.6rem)/1.04 Georgia, serif; letter-spacing: -.03em; }
+.kinroot .copy p:not(.kin-logo) { max-width: 38ch; color: #d5ddc6; } .kin-logo.big { font-size: 1.6rem; }
+.kinroot .button { background: var(--cream); color: var(--green); }
+.tree { width: 100%; max-height: 74svh; overflow: visible; }
+.wires path { fill: none; stroke: var(--line); stroke-width: 3.2; }
+.people rect { fill: var(--cream); } .people circle { fill: #cfdcc0; } .people text { font: 600 17px Archivo, Arial, sans-serif; fill: #263e33; } .people .i { font: 400 17px Georgia, serif; text-anchor: middle; }
+.kinroot .over { top: 0; } .kinroot .under { bottom: 0; transform-origin: 50% 0; }
+
+.klype { background: var(--indigo); color: #fff; --line: #fff; }
+.klype .stick { display: flex; flex-direction: column; }
+.klype .copy { position: relative; z-index: 3; display: grid; grid-template-columns: auto minmax(0, 40ch) auto; align-items: center; gap: 24px 5vw; padding: clamp(48px, 9svh, 92px) var(--pad) 0; } .klype .copy > * { margin: 0; }
+.klype h2 img { display: block; width: clamp(190px, 18.5vw, 330px); height: auto; }
+.klype .button { background: var(--sun); color: #17153b; justify-self: end; }
+.washing { position: relative; flex: 1; min-height: 380px; margin-top: 40px; } .washing .rope path { stroke: #fff; }
+.photo { padding: 9px; background: #fff; border-radius: 12px; width: clamp(170px, min(23vw, 38svh), 340px); } .photo img { display: block; width: 100%; height: auto; border-radius: 5px; }
+.klype .to-rope { top: 0; z-index: 1; }
+
+footer { background: var(--sun); color: #17153b; padding: clamp(64px, 11vw, 130px) var(--pad) 40px; }
+.end { font-weight: 740; font-stretch: 112%; font-size: clamp(2.2rem, 6vw, 5rem); line-height: 1; letter-spacing: -.025em; }
+.doors { margin: clamp(36px, 6vw, 72px) 0; border-top: 3px solid; }
+.doors:focus { outline: 0; border-radius: 0; }
+.doors a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 20px; padding: 24px 0; border-bottom: 3px solid; text-decoration: none; font-size: clamp(1.4rem, 3vw, 2.4rem); font-weight: 680; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; }
+.doors small { font-size: 1rem; font-weight: 400; } .doors a:hover span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; }
+
+@media (max-width: 820px) {
+  .hero-copy { grid-template-columns: 1fr; gap: 14px; } .yard { min-height: 330px; margin-top: 18px; }
+  .card { width: 43vw; } .logo { height: 38px; }
+  .plain { flex-direction: column; align-items: stretch; justify-content: flex-end; padding: 0 var(--pad) 56px; } .plain .copy { width: auto; } .shot { width: 74vw; } .shot img { height: 42svh; }
+  .card-in { gap: 10px; aspect-ratio: 4 / 6.2; padding-top: 30px; } .klype-logo { width: 78%; } .peg { width: 20px; margin-left: -10px; top: -22px; }
+  .kinroot .stick { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 18px; padding-top: 34px; }
+  .kinroot .copy { grid-row: 1; background: var(--green); position: relative; z-index: 2; } .kinroot .copy > * + * { margin-top: 14px; } .kinroot h2 { font-size: clamp(2rem, 9vw, 2.8rem); }
+  .tree { grid-row: 2; max-height: none; height: 100%; } .people text { font-size: 20px; } .people .i { font-size: 19px; }
+  .klype .copy { grid-template-columns: 1fr; gap: 16px; padding-top: 44px; background: var(--indigo); } .klype .button { justify-self: start; }
+  .photo { width: min(58vw, 38svh); }
+}
+@media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+.people g g { transform-box: fill-box; transform-origin: center; }

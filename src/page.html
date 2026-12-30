@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Febro Development</title>
+  <meta name="description" content="Projects Febro Herdyanto is building, ready to try: $names.">
+  <meta name="theme-color" content="#c9e0f6">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/icon-180.png">
+  <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/home.css?v=$version">
+  <script src="/home.js?v=$version" defer></script>
+</head>
+<body>
+<a class="skip" href="#projects">Skip to all projects</a>
+<header class="top">
+  <a class="home" href="/" aria-label="Febro Development">$logo</a>
+  <a class="all" href="#projects">All projects</a>
+</header>
+<main>
+  <section class="hero" data-hero>
+    <div class="hero-copy">
+      <h1>Fresh off<br>the line.</h1>
+      <p>Projects Febro is building, hung out where you can try them. Tap a card to open one, or scroll and follow the line.</p>
+    </div>
+    <div class="yard" data-yard>
+      <svg class="rope" aria-hidden="true"><path data-rope pathLength="1"/></svg>
+$cards
+      <span class="hang spare" data-spare aria-hidden="true"><svg class="peg" viewBox="0 0 34 82"><use href="#peg"/></svg></span>
+    </div>
+    <i class="thread" data-thread="hero" aria-hidden="true"></i>
+  </section>
+
+$scenes
+</main>
+<footer>
+  <h2 class="end">There's room on the line.</h2>
+  <nav class="doors" id="projects" tabindex="-1" aria-label="All projects">
+$doors
+  </nav>
+  <div class="foot"><a class="home" href="/" aria-label="Febro Development, back to top">$logo</a><p class="by">Built by Febro Herdyanto. More at <a href="https://febro.id/">febro.id</a></p></div>
+</footer>
+<svg width="0" height="0" class="defs" aria-hidden="true"><symbol id="peg" viewBox="0 0 34 82"><path fill="#FFC93C" d="M3 2H14L16 36V80H6L4 36Z"/><path fill="#F2A900" d="M31 2H20L18 36V80H28L30 36Z"/><rect x="1" y="38" width="32" height="8" rx="3" fill="#17153B"/></symbol></svg>
+</body>
+</html>

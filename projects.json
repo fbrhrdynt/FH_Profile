@@ -1,0 +1,18 @@
+[
+  {
+    "slug": "kinroot",
+    "name": "Kinroot",
+    "url": "/kinroot/",
+    "kind": "Family tree",
+    "background": "#244c3e",
+    "text": "#f3efd6"
+  },
+  {
+    "slug": "klype",
+    "name": "Klype",
+    "url": "/klype/",
+    "kind": "Clothing store",
+    "background": "#2f2daa",
+    "text": "#ffffff"
+  }
+]
