@@ -1,6 +1,0 @@
-{% extends "admin/base.html" %}{% block title %}{{ _('Siapkan akun') }}{% endblock %}
-{% block main %}<div class="gate-form"><p class="side-name">{{ m.logo(store.name) }}</p><h1>{{ _('Siapkan akun admin') }}</h1><p>{{ email }}</p>
-<form method="post" class="stack">{{ a.token() }}<input type="hidden" autocomplete="username" value="{{ email }}">{{ a.field('password', _('Password baru'), type='password', hint=_('Minimal 12 karakter.'), attrs='minlength="12" autocomplete="new-password" required') }}
-<h2>{{ _('Pasang authenticator') }}</h2><p>{{ _('Dipakai sebagai cadangan. Sehari-hari kamu bisa masuk dengan passkey, yang dipasang setelah ini.') }}</p>
-<img class="qr" src="data:image/svg+xml;base64,{{ qr }}" alt="{{ _('Kode QR authenticator') }}"><p class="hint">{{ _('Membuka ini di HP? Salin kunci berikut ke aplikasinya:') }}</p><p><code>{{ secret }}</code></p>
-{{ a.field('code', _('Kode 6 angka dari aplikasi'), attrs='inputmode="numeric" autocomplete="one-time-code" required') }}<button class="btn wide">{{ _('Simpan dan aktifkan') }}</button></form></div>{% endblock %}

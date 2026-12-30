@@ -1,3 +1,0 @@
-{% extends "admin/base.html" %}{% block title %}{{ _('Pesanan') }}{% endblock %}
-{% block main %}<div class="page-head"><h1>{{ _('Pesanan') }}</h1>{% if user.role != 'staff' %}<a class="btn quiet" href="{{ url('/admin/orders/export.csv') }}" download>{{ m.icon('down-file', 18) }}{{ _('Unduh CSV') }}</a>{% endif %}</div>
-<div id="orders" hx-get="{{ url('/admin/orders') }}?status={{ status }}&q={{ q|urlencode }}&page={{ page }}" hx-trigger="orders-changed from:body">{% include "admin/_orders.html" %}</div>{% endblock %}

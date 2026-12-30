@@ -1,2 +1,0 @@
-{% extends "admin/base.html" %}{% block title %}{{ order.number }}{% endblock %}
-{% block main %}<p class="back"><a href="{{ url('/admin/orders') }}">{{ m.icon('left', 18) }}{{ _('Semua pesanan') }}</a></p><div class="order-page" id="order-page">{% set error = '' %}{% include "admin/_order.html" %}</div>{% endblock %}
