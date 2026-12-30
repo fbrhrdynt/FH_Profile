@@ -45,7 +45,7 @@ def origin() -> str:
 
 
 def rp_id() -> str:
-    return urlsplit(env().base_url).hostname or ""
+    return env().passkey_domain or urlsplit(env().base_url).hostname or ""
 
 
 async def of_user(db: AsyncSession, user_id: uuid.UUID) -> list[Passkey]:

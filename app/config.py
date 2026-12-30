@@ -10,6 +10,8 @@ class Env(BaseSettings):
     app_env: str = "development"
     base_url: str = "http://127.0.0.1:8000"
     base_path: str = ""
+    # Passkeys belong to this domain. Set it to a parent domain to keep them after a move to a subdomain.
+    passkey_domain: str = ""
     app_secret_key: str
     app_encryption_key: str
     database_url: str

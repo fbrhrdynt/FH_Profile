@@ -5,15 +5,15 @@ Tanggal 26 Desember 2026.
 | Rancangan | Yang dibangun | Alasan |
 |---|---|---|
 | Docker Compose + Caddy | systemd `onlinestore-v2` (port 3246) + nginx yang sudah ada | VPS bersama tidak memakai Docker dan RAM-nya sempit |
-| Domain sendiri | Sub-path `/fh/onlinestore/v2` lewat `BASE_PATH` | Permintaan pemilik. Pindah domain cukup ubah `BASE_URL`, `BASE_PATH`, dan nginx |
-| Cookie `__Host-` | `__Secure-` dengan `Path=/fh/onlinestore/v2` | `__Host-` mewajibkan `Path=/`, padahal domain dipakai bersama situs lain |
+| Domain sendiri | Sub-path `/klype` di opsdev.febro.id lewat `BASE_PATH` | Permintaan pemilik. Pindah domain cukup ubah `BASE_URL`, `BASE_PATH`, dan nginx |
+| Cookie `__Host-` | `__Secure-` dengan `Path=/klype` | `__Host-` mewajibkan `Path=/`, padahal domain dipakai bersama situs lain |
 | Worker proses terpisah | Tugas di dalam proses web, dijaga advisory lock | Hemat RAM. `python -m app.worker` tetap bisa dijalankan sendiri |
 | Tabel `jobs` | Belum dibuat | Belum ada email atau event iklan yang perlu diantre |
 | `<model-viewer>` untuk GLB | Three.js (`frontend/viewer3d.js`), dimuat setelah halaman tenang | Permintaan pemilik. Satu penampil untuk baju contoh dan GLB unggahan |
 | `npx` / `uv` | `venv` + `requirements.lock` | `uv` tidak terpasang di server |
 
 ## Passkey
-Diminta pemilik supaya tidak perlu membuka authenticator tiap masuk. Memakai pustaka `webauthn`. Passkey terikat ke domain (`febro.id`), jadi kalau toko pindah domain semua passkey harus dipasang ulang. Selama itu password + TOTP tetap bisa dipakai.
+Diminta pemilik supaya tidak perlu membuka authenticator tiap masuk. Memakai pustaka `webauthn`. Passkey terikat ke domain (`febro.id`), jadi `PASSKEY_DOMAIN=febro.id` dipertahankan saat toko pindah ke opsdev.febro.id (31 Desember 2026). Di luar febro.id, passkey harus dipasang ulang. Selama itu password + TOTP tetap bisa dipakai.
 
 ## RajaOngkir (Komerce, API Shipping Cost)
 Diminta pemilik, menggantikan Biteship. Dibaca dari https://rajaongkir.com/docs pada 26 Desember 2026.

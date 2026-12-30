@@ -6,7 +6,7 @@ Satu fase per sesi (atau beberapa sesi). Lanjut hanya bila kriteria fase sebelum
 
 | Fase | Selesai | Belum |
 |---|---|---|
-| 0-2 | Semua dari v1, tampilan LABEL 01, foto asli, kategori dan staf dari admin | Uji di HP asli dan in-app browser |
+| 0-2 | Semua dari v1, tampilan Klype, foto asli, kategori dan staf dari admin | Uji di HP asli dan in-app browser |
 | 3 | Keranjang, checkout, voucher, promo, RajaOngkir + tarif cadangan | Uji RajaOngkir dengan API key asli |
 | 4 | Transfer manual, verifikasi, catatan refund | Midtrans (QRIS, VA, kartu), webhook, email |
 | 5 | Pesanan, resi, lacak paket, label, CSV, tema, halaman legal, UTM | Pixel, event server, feed katalog |

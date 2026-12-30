@@ -9,7 +9,7 @@
   <link rel="preload" href="{{ asset('fonts/dm-sans.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ theme_url }}"><link rel="stylesheet" href="{{ asset('css/base.css') }}"><link rel="stylesheet" href="{{ asset('css/admin.css') }}">
   <style nonce="{{ nonce }}">@font-face{font-family:"DM Sans";src:url("{{ asset('fonts/dm-sans.woff2') }}") format("woff2");font-weight:400 800;font-display:swap}@font-face{font-family:"Archivo Black";src:url("{{ asset('fonts/archivo-black.woff2') }}") format("woff2");font-display:swap}</style>
-  <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml"><link rel="apple-touch-icon" href="{{ asset('brand/klype-180.png') }}">
   <script nonce="{{ nonce }}">document.documentElement.classList.add("js")</script>
   <script src="{{ asset('js/htmx.min.js') }}" defer></script>
   <script type="module" src="{{ asset('js/admin.js') }}"></script>
@@ -24,7 +24,7 @@
 {% macro links(items) %}{% for href, label, ico in items %}<a href="{{ url(href) }}" {% if path == href or (href != '/admin/' and path.startswith(href)) %}aria-current="page"{% endif %}>{{ m.icon(ico, 20) }}<span>{{ label }}</span></a>{% endfor %}{% endmacro %}
 <a class="skip" href="#isi">{{ _('Langsung ke isi') }}</a>
 <aside class="side">
-  <a class="side-name" href="{{ url('/admin/') }}">{{ store.name }}</a>
+  <a class="side-name" href="{{ url('/admin/') }}">{{ m.logo(store.name) }}</a>
   <button type="button" class="find-open" data-find-open>{{ m.icon('search', 18) }}<span>{{ _('Cari') }}</span><kbd>Ctrl K</kbd></button>
   <nav aria-label="{{ _('Utama') }}">{{ links(main_nav) }}</nav>
   {% if shop_nav %}<h2>{{ _('Toko') }}</h2><nav aria-label="{{ _('Toko') }}">{{ links(shop_nav) }}</nav>{% endif %}
@@ -34,7 +34,7 @@
     <form method="post" action="{{ url('/admin/logout') }}">{{ a.token() }}<button>{{ m.icon('out', 20) }}<span>{{ _('Keluar') }}</span></button></form>
   </div>
 </aside>
-<header class="mobile-top"><a class="side-name" href="{{ url('/admin/') }}">{{ store.name }}</a><button type="button" class="tool" data-find-open aria-label="{{ _('Cari') }}">{{ m.icon('search') }}</button></header>
+<header class="mobile-top"><a class="side-name" href="{{ url('/admin/') }}">{{ m.logo(store.name) }}</a><button type="button" class="tool" data-find-open aria-label="{{ _('Cari') }}">{{ m.icon('search') }}</button></header>
 <nav class="tabbar" aria-label="{{ _('Utama') }}">{{ links(main_nav) }}<button type="button" data-dialog="more" aria-haspopup="dialog">{{ m.icon('more', 20) }}<span>{{ _('Lainnya') }}</span></button></nav>
 <dialog id="more" class="sheet" aria-label="{{ _('Menu lainnya') }}"><nav>{{ links(shop_nav + safe_nav) }}<a href="{{ url('/id/') }}">{{ m.icon('open', 20) }}<span>{{ _('Buka toko') }}</span></a></nav>
   <form method="post" action="{{ url('/admin/logout') }}">{{ a.token() }}<button>{{ m.icon('out', 20) }}<span>{{ _('Keluar') }}</span></button></form></dialog>

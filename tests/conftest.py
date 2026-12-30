@@ -20,6 +20,7 @@ os.environ |= {
     "APP_ENV": "test",
     "BASE_URL": "http://test",
     "BASE_PATH": "",
+    "PASSKEY_DOMAIN": "",
     "APP_SECRET_KEY": "test-secret",
     "APP_ENCRYPTION_KEY": Fernet.generate_key().decode(),
     "DATABASE_URL": _test_database(),
