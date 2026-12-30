@@ -11,7 +11,7 @@
   <link rel="preload" href="{{ asset('fonts/archivo-black.woff2') }}" as="font" type="font/woff2" crossorigin><link rel="preload" href="{{ asset('fonts/dm-sans.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ theme_url }}"><link rel="stylesheet" href="{{ asset('css/shop.css') }}">
   <style nonce="{{ nonce }}">@font-face{font-family:"Archivo Black";src:url("{{ asset('fonts/archivo-black.woff2') }}") format("woff2");font-display:swap}@font-face{font-family:"DM Sans";src:url("{{ asset('fonts/dm-sans.woff2') }}") format("woff2");font-weight:400 800;font-display:swap}</style>
-  <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml"><link rel="canonical" href="{{ public_url }}{{ path }}">
+  <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml"><link rel="apple-touch-icon" href="{{ asset('brand/klype-180.png') }}"><link rel="canonical" href="{{ public_url }}{{ path }}">
   {% for code in ("id", "en") %}<link rel="alternate" hreflang="{{ code }}" href="{{ public_url }}/{{ code }}{{ path[3:] }}">{% endfor %}
   {% block head %}{% endblock %}
   <script src="{{ asset('js/htmx.min.js') }}" defer></script><script type="module" src="{{ asset('js/shop.js') }}"></script>
@@ -23,7 +23,7 @@
 {% set note = store.announcement_en if locale == 'en' and store.announcement_en else store.announcement_id %}{% if note %}<p class="announcement">{{ note }}</p>{% endif %}
 {% block header %}<header class="site-header">
   <button type="button" class="icon-button only-narrow" data-dialog="menu" aria-label="{{ _('Buka menu') }}">{{ m.icon('menu', 24) }}</button>
-  <a class="wordmark" href="{{ url('/' ~ locale ~ '/') }}">{{ store.name }}</a>
+  <a class="wordmark" href="{{ url('/' ~ locale ~ '/') }}">{{ m.logo(store.name) }}</a>
   <nav class="main-nav" aria-label="{{ _('Kategori') }}">{% for c in categories %}<a href="{{ url('/' ~ locale ~ '/c/' ~ c.slug) }}" {% if path == '/' ~ locale ~ '/c/' ~ c.slug %}aria-current="page"{% endif %}>{{ c.name(locale) }}</a>{% endfor %}<a href="{{ url('/' ~ locale ~ '/search') }}" {% if path[3:] == '/search' %}aria-current="page"{% endif %}>{{ _('Semua') }}</a></nav>
   <div class="header-actions">{{ langs() }}
     <a class="icon-button" href="{{ url('/' ~ locale ~ '/search') }}" data-dialog="search" aria-label="{{ _('Cari produk') }}">{{ m.icon('search', 24) }}</a>
@@ -32,7 +32,7 @@
 </header>{% endblock %}
 <main id="isi" tabindex="-1">{% block main %}{% endblock %}</main>
 {% block footer %}<footer class="site-footer">
-  <div><p class="wordmark">{{ store.name }}</p><p>{{ _('Baju, tas, dan topi dengan ukuran asli dalam cm.') }}</p>{{ langs() }}</div>
+  <div><p class="wordmark">{{ m.logo(store.name) }}</p><p>{{ _('Baju, tas, dan topi dengan ukuran asli dalam cm.') }}</p>{{ langs() }}</div>
   <nav aria-label="{{ _('Belanja') }}"><h2>{{ _('Belanja') }}</h2>{% for c in categories %}<a href="{{ url('/' ~ locale ~ '/c/' ~ c.slug) }}">{{ c.name(locale) }}</a>{% endfor %}</nav>
   <nav aria-label="{{ _('Bantuan') }}"><h2>{{ _('Bantuan') }}</h2><a href="{{ url('/' ~ locale ~ '/orders') }}">{{ _('Pesanan saya') }}</a><a href="{{ url('/' ~ locale ~ '/track') }}">{{ _('Lacak pesanan') }}</a>{% for slug, title in PAGE_TITLES.items() %}<a href="{{ url('/' ~ locale ~ '/pages/' ~ slug) }}">{{ _(title) }}</a>{% endfor %}</nav>
   {% if store.whatsapp or store.email or store.instagram or store.tiktok %}<nav aria-label="{{ _('Kontak') }}"><h2>{{ _('Kontak') }}</h2>{% if store.whatsapp %}<a href="https://wa.me/{{ store.whatsapp }}">WhatsApp</a>{% endif %}{% if store.email %}<a href="mailto:{{ store.email }}">{{ store.email }}</a>{% endif %}{% if store.instagram %}<a href="https://www.instagram.com/{{ store.instagram }}/">Instagram</a>{% endif %}{% if store.tiktok %}<a href="https://www.tiktok.com/@{{ store.tiktok }}">TikTok</a>{% endif %}</nav>{% endif %}

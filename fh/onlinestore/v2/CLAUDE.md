@@ -1,4 +1,4 @@
-# Toko Online v2, gaya LABEL 01 (nama toko diatur dari admin)
+# Toko Online v2, gaya Klype (nama toko diatur dari admin)
 
 Toko online fashion (baju dan produk lain) dengan FastAPI. Pembeli kebanyakan datang dari iklan Instagram/TikTok, memakai HP, sering di in-app browser. Bahasa awal: Indonesia (default) dan Inggris.
 
@@ -56,7 +56,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.lock
 sudo systemctl restart onlinestore-v2               # menerapkan perubahan kode
 ```
 
-Folder ini langsung dipakai produksi (febro.id/fh/onlinestore/v2, port 3246, database `onlinestore_v2`). Jinja membaca template langsung dari sini, jadi kerjakan perubahan besar di salinan. Database produksi tidak boleh direset. Mesinnya berasal dari `../v1`; keduanya berdiri sendiri dan perbaikan harus dipasang di dua tempat.
+Folder ini langsung dipakai produksi (opsdev.febro.id/klype, port 3246, database `onlinestore_v2`). Jinja membaca template langsung dari sini, jadi kerjakan perubahan besar di salinan. Database produksi tidak boleh direset. Mesinnya berasal dari `../v1`; keduanya berdiri sendiri dan perbaikan harus dipasang di dua tempat.
 
 Tambahan v2 dan alasannya ada di `docs/DECISIONS.md`.
 

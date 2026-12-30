@@ -1,5 +1,5 @@
 [Unit]
-Description=Online store v2 (febro.id/fh/onlinestore/v2)
+Description=Online store v2 (opsdev.febro.id/klype)
 After=network.target postgresql.service
 
 [Service]

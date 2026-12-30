@@ -1,4 +1,4 @@
-/* The LABEL 01 look. Colours come from /theme.css, which the owner edits in the admin. */
+/* The Klype look. Colours come from /theme.css, which the owner edits in the admin. */
 :root {
   --background: var(--c-bg); --surface: var(--c-surface); --foreground: var(--c-ink); --muted: var(--c-muted);
   --primary: var(--c-primary); --primary-foreground: var(--c-on-primary); --border: var(--c-line); --input: var(--c-field);
@@ -87,6 +87,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin:
 
 .site-header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 4px; height: 62px; padding: 0 calc(var(--pad) - 10px); background: var(--background); }
 .wordmark { font-family: var(--display); font-size: 21px; text-decoration: none; white-space: nowrap; margin: 0; }
+.logo { display: block; height: 2em; width: auto; }
 .site-header .wordmark { margin-right: auto; padding: 0 6px; }
 .main-nav { display: none; gap: 6px; margin-right: auto; }
 .main-nav a { text-decoration: none; padding: 8px 14px; border-radius: 12px; font-size: 15px; font-weight: 700; transition: background-color .18s, color .18s; }
@@ -261,6 +262,7 @@ main { display: block; padding: 0 var(--pad) 72px; min-height: 60vh; overflow-x:
 .care-label { position: relative; margin: 28px 0; padding: 24px 16px; border-radius: 20px; background: var(--surface); text-align: center; }
 .care-label::before { content: ""; position: absolute; inset: 8px; border: 2px dashed var(--primary); border-radius: 13px; opacity: .45; pointer-events: none; }
 .care-label p { margin: 0 auto 2px; font-size: 14px; }
+.site-footer .logo { width: min(100%, 420px); height: auto; } .care-brand .logo { height: 1.7em; }
 .care-label .care-brand { font: 400 18px var(--display); margin-bottom: 8px; }
 .care-label ul { display: flex; justify-content: center; gap: 8px; list-style: none; padding: 0; margin: 14px 0 0; }
 .care-label li { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1 1 0; min-width: 0; max-width: 90px; font-size: 11px; line-height: 1.3; }

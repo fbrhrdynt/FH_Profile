@@ -27,6 +27,7 @@
   .desk main, #desk, #orders, .block, .col, .stack, .editor, .editor-main, .two, .desk-grid, .panel-main, .panel-main > section, .gate-form { grid-template-columns: minmax(0, 1fr); }
   .desk main > *, .two > *, .col > *, .desk-grid > *, .editor > * { min-width: 0; }
   .side { display: none; }
+  .logo { display: block; height: 2.1em; width: auto; }
   .side-name { font-family: "Archivo Black", "DM Sans", sans-serif; font-weight: 400; font-size: 1.125rem; text-decoration: none; }
   .mobile-top { display: flex; justify-content: space-between; align-items: center; padding: var(--s1) var(--s2) var(--s1) var(--s4); background: var(--c-surface); border-bottom: 1px solid var(--c-line); }
   .tool { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--r); }

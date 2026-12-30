@@ -91,7 +91,7 @@ class ThemeHistory(BaseModel):
 
 
 class Store(BaseModel):
-    name: str = Field("LABEL 01", min_length=1, max_length=60)
+    name: str = Field("Klype", min_length=1, max_length=60)
     email: str = Field("", max_length=200)
     whatsapp: str = Field("", max_length=20, pattern=r"^(62\d{8,13})?$")
     instagram: str = Field("", max_length=60, pattern=r"^[A-Za-z0-9_.]*$")

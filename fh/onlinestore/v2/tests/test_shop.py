@@ -348,6 +348,8 @@ async def test_owner_sees_everything_and_handles_an_order(client: httpx.AsyncCli
     assert (await client.post(f"/admin/orders/{order.id}/cancel", data={"_csrf": csrf})).status_code == 422
     public = await client.get(f"/en/order/{decrypt(order.public_token_enc)}")
     assert "JX1" in public.text and "Completed" in public.text
+    label = await client.get(f"/admin/orders/{order.id}/label")
+    assert label.status_code == 200 and 'class="logo"' in label.text
     audit = (await client.get("/admin/audit")).text
     assert "menandai lunas" in audit and order.number in audit
 

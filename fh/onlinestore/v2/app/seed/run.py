@@ -69,7 +69,7 @@ async def seed(db: AsyncSession) -> str:
     for d in data["products"]:
         for k, other in enumerate(d["related"]):
             db.add(ProductLink(product_id=made[d["photo"]], related_id=made[other], position=k))
-    db.add(BankAccount(bank_name="Bank Contoh", account_number="0000000000", holder_name="LABEL 01"))
+    db.add(BankAccount(bank_name="Bank Contoh", account_number="0000000000", holder_name="Klype"))
     db.add_all(
         [
             Voucher(code="SELAMATDATANG", kind="percent", value=10, max_discount=50000, first_order_only=True),
