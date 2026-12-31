@@ -29,17 +29,19 @@ h1 { font-size: clamp(2.7rem, min(7vw, 13svh), 6.6rem); white-space: nowrap; }
 .hang[hidden] { display: none; }
 .hang { position: absolute; left: 0; top: 0; transform-origin: 50% 0; text-decoration: none; will-change: transform; }
 .peg { position: absolute; z-index: 2; left: 50%; top: -26px; width: 24px; margin-left: -12px; }
-.card { width: clamp(150px, min(var(--cw, 25vw), 42svh), 350px); }
+.card { container-type: inline-size; width: clamp(150px, min(var(--cw, 25vw), 42svh), 350px); }
 .spare { width: 24px; }
 .card-in { background: var(--bg); display: flex; flex-direction: column; gap: 14px; padding: clamp(28px, 5svh, 44px) clamp(14px, 1.6vw, 22px) clamp(14px, 1.6vw, 22px); aspect-ratio: 4 / 5; border-radius: 14px; color: var(--fg); overflow: hidden; transition: filter .2s; }
 .card:hover .card-in { filter: brightness(1.09); }
-.card-name { font-weight: 740; font-stretch: 112%; font-size: clamp(1.15rem, 2.1vw, 1.85rem); line-height: 1; letter-spacing: -.02em; }
-.kin-logo { display: flex; align-items: center; font: 700 clamp(1.15rem, 2.1vw, 1.85rem)/1 Georgia, serif; letter-spacing: -.03em; color: var(--cream); }
+.card-name { font-weight: 740; font-stretch: 112%; font-size: clamp(1rem, 12.4cqi, 1.85rem); line-height: 1; letter-spacing: -.02em; }
+.kin-logo { display: flex; align-items: center; font: 700 clamp(1rem, 12.4cqi, 1.85rem)/1 Georgia, serif; letter-spacing: -.03em; color: var(--cream); }
 .kin-logo i { font-style: normal; font-weight: 400; font-size: 1.15em; margin-right: .22em; } .kin-logo b { color: var(--gold); }
 .klype-logo { width: 62%; height: auto; }
 .mini-tree { flex: 1; min-height: 0; width: 100%; } .mini-tree path { fill: none; stroke: #b9c9a5; stroke-width: 3; } .mini-tree rect { fill: var(--cream); }
 .card-photo { flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: 50% 30%; border-radius: 8px; }
-.go { font-weight: 640; font-size: clamp(.9rem, 1.2vw, 1.1rem); line-height: 1.2; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.card-photo.page { object-position: 0 0; background: #fff; }
+.mini { flex: 1; min-height: 0; width: 100%; } .tk { font-weight: 400; } .tk b { font-weight: 760; }
+.go { font-weight: 640; font-size: clamp(.875rem, 7.6cqi, 1.1rem); line-height: 1.2; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .thread { position: absolute; left: var(--tx); width: var(--thread); margin-left: calc(var(--thread) / -2); background: var(--line, var(--ink)); }
 .hero .thread { bottom: 0; z-index: -1; } .hero { isolation: isolate; }
 
@@ -76,6 +78,42 @@ h1 { font-size: clamp(2.7rem, min(7vw, 13svh), 6.6rem); white-space: nowrap; }
 .photo { padding: 9px; background: #fff; border-radius: 12px; width: clamp(170px, min(23vw, 38svh), 340px); } .photo img { display: block; width: 100%; height: auto; border-radius: 5px; }
 .klype .to-rope { top: 0; z-index: 1; }
 
+ /* TetanggaKu: the lights come on along the street */
+.js .street { height: 260svh; } .js .lamariva { height: 300svh; } .js .voltlab { height: 280svh; }
+.street { background: #14305a; color: #fff; }
+.street .stick { display: flex; flex-direction: column; justify-content: space-between; }
+.street .copy { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 40ch); gap: 22px 6vw; align-items: end; padding: clamp(48px, 9svh, 92px) var(--pad) 0; } .street .copy > * { margin: 0; }
+.street h2, .lamariva h2, .voltlab h2 { font-size: clamp(2.4rem, 5.2vw, 4.8rem); }
+.tk-logo { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; font-size: 1.6rem; letter-spacing: -.02em; } .tk-logo img { width: 44px; height: 44px; } .tk-logo b { font-weight: 760; }
+.street .button { background: #f2b134; color: #14233d; justify-self: start; }
+.street h2 { grid-row: 2 / span 2; align-self: start; }
+.block { overflow: hidden; } .block svg { display: block; width: max(118vw, 198svh); height: auto; }
+.cable { fill: none; stroke: #f3efd6; stroke-width: 3; }
+
+/* Lamariva: a line passes over the page and leaves the next template behind it */
+.lamariva { background: #0f5f93; color: #fff; }
+.lamariva .stick, .voltlab .stick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 6vw; padding: 0 var(--pad); }
+.lamariva .copy p:not(.lv-logo), .voltlab .copy p:not(.vl-logo) { max-width: 38ch; }
+.lv-logo, .vl-logo { font-weight: 760; font-stretch: 108%; font-size: 1.6rem; letter-spacing: -.03em; }
+.lamariva .button { background: #fff; color: #0c4a74; }
+.sheet { position: relative; display: block; justify-self: center; width: min(100%, 74svh); aspect-ratio: 910 / 1019; background: #fff; }
+.sheet img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sheet i { position: absolute; left: 0; top: -100svh; height: 300svh; width: var(--thread); margin-left: calc(var(--thread) / -2); background: var(--sun); }
+.sheet img + img { clip-path: inset(0 100% 0 0); } html:not(.js) .sheet i { display: none; }
+
+/* VoltLab: the wire is drawn, the switch closes, the lamp lights */
+.voltlab { background: #eef4f9; color: #172535; }
+.voltlab .button { background: #1a65ad; color: #fff; }
+.circuit { width: 100%; max-height: 78svh; overflow: visible; }
+.circuit path { fill: none; stroke-width: 7; stroke-linejoin: round; } .hot { stroke: #c93a32; } .back { stroke: #1c69b4; }
+.circuit .lever, .circuit .cross { stroke: #172535; stroke-linecap: round; } .circuit .cross { stroke-width: 5; }
+.lever { transform-origin: 250px 70px; } .stud { fill: #172535; }
+.part rect { fill: #fff; stroke: #172535; stroke-width: 5; }
+.circuit text { font: 740 30px Archivo, Arial, sans-serif; text-anchor: middle; fill: #172535; } .circuit .small { font-size: 20px; font-weight: 640; } .circuit .pole { font-size: 26px; }
+.lens { fill: #1f5a3b; stroke: #172535; stroke-width: 6; } .lens.lit { fill: #43d083; } .glow { fill: #43d083; opacity: .28; }
+.circuit .flow { stroke: #ffc93c; stroke-width: 5; stroke-dasharray: 2 22; stroke-linecap: round; opacity: 0; transition: opacity .3s; } .circuit.live .flow { opacity: 1; animation: flow .9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+
 footer { background: var(--sun); color: #17153b; padding: clamp(64px, 11vw, 130px) var(--pad) 40px; }
 .end { font-weight: 740; font-stretch: 112%; font-size: clamp(2.2rem, 6vw, 5rem); line-height: 1; letter-spacing: -.025em; }
 .doors { margin: clamp(36px, 6vw, 72px) 0; border-top: 3px solid; }
@@ -95,5 +133,13 @@ footer { background: var(--sun); color: #17153b; padding: clamp(64px, 11vw, 130p
   .klype .copy { grid-template-columns: 1fr; gap: 16px; padding-top: 44px; background: var(--indigo); } .klype .button { justify-self: start; }
   .photo { width: min(58vw, 38svh); }
 }
-@media (prefers-reduced-motion: reduce) { .button { transition: none; } }
-.people g g { transform-box: fill-box; transform-origin: center; }
+@media (max-width: 820px) {
+  .street .copy { grid-template-columns: 1fr; gap: 14px; padding-top: 44px; } .street h2 { grid-row: auto; }
+  .block svg { width: 270vw; }
+  .lamariva .stick, .voltlab .stick { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 26px; padding-top: 40px; padding-bottom: 28px; }
+  .lamariva .copy, .voltlab .copy { position: relative; z-index: 2; } .lamariva .copy { background: #0f5f93; } .lamariva .copy > * + *, .voltlab .copy > * + * { margin-top: 14px; }
+  .sheet { align-self: start; width: 100%; max-width: 440px; } .sheet i { top: 0; height: 200svh; }
+  .circuit { height: 100%; max-height: none; }
+}
+@media (prefers-reduced-motion: reduce) { .button { transition: none; } .circuit.live .flow { animation: none; } }
+.people g g, .street g g, .circuit g g { transform-box: fill-box; transform-origin: center; }

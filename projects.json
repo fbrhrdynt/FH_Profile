@@ -24,5 +24,29 @@
     "image": "/img/butata.webp",
     "background": "#f6b72b",
     "text": "#14302b"
+  },
+  {
+    "slug": "tetanggaku",
+    "name": "TetanggaKu",
+    "url": "https://tetanggaku.febro.id/",
+    "kind": "Neighbourhood dues and patrol",
+    "background": "#14305a",
+    "text": "#ffffff"
+  },
+  {
+    "slug": "lamariva",
+    "name": "Lamariva",
+    "url": "https://cv.febro.id/",
+    "kind": "CV and cover letters",
+    "background": "#0f5f93",
+    "text": "#ffffff"
+  },
+  {
+    "slug": "voltlab",
+    "name": "VoltLab",
+    "url": "https://voltlab.febro.id/",
+    "kind": "Electrical learning lab",
+    "background": "#eef4f9",
+    "text": "#172535"
   }
 ]

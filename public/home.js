@@ -17,6 +17,15 @@ const steps = all("[data-at]", tree).map((el) => {
   if (el.tagName === "path" && !still) { el.setAttribute("pathLength", 1); el.style.strokeDasharray = "1 1"; }
   return { el, from, to, inner: el.firstElementChild };
 });
+// The later scenes share one set of moves, each driven by how far its section has scrolled.
+const drawn = all("[data-draw]").map((el) => {
+  const parts = all("[data-at]", el).map((part) => {
+    const [from, to] = part.dataset.at.split(" ").map(Number);
+    if (part.tagName === "path" && !still) { part.setAttribute("pathLength", 1); part.style.strokeDasharray = "1 1"; }
+    return { el: part, from, to, inner: part.firstElementChild };
+  });
+  return { el, parts, pan: $("[data-pan]", el), walk: $("[data-walk]", el), turn: $("[data-turn]", el), live: $("[data-live]", el), wipe: $("[data-wipe]", el), was: -1 };
+});
 const swing = new Map([...cards, spare, ...photos, ...plain.map((p) => p.shot)].map((el, i) => [el, { a: 0, v: 0, k: 46 + (i % 3) * 9 }]));
 let ropes = [rope], spots = [], perRow = 2, rowHeight = 0;
 let w = 0, vh = 0, tx = 0, top1 = 40, sag1 = 60, top2 = 40, sag2 = 60, born = performance.now(), last = born, lastY = scrollY, wind = 0, awake = false;
@@ -25,10 +34,10 @@ let w = 0, vh = 0, tx = 0, top1 = 40, sag1 = 60, top2 = 40, sag2 = 60, born = pe
 const dip = (t, sag) => 4 * sag * t * (1 - t);
 const line = (top, sag) => `M0 ${top}Q${w / 2} ${top + sag * 2} ${w} ${top}`;
 
-// Where each card hangs: two on a phone line, four on a desktop line, plus a spare peg if there is room.
+// Where each card hangs: two on a phone line, up to six on a wide line, plus a spare peg if there is room.
 function arrange() {
   const narrow = w <= 820, n = cards.length;
-  perRow = narrow ? 2 : 4;
+  perRow = narrow ? 2 : n < 5 ? 4 : w < 1100 ? 3 : 6;
   const rows = Math.ceil(n / perRow), room = n < rows * perRow, wide = rows > 1 ? perRow : n + (room ? 1 : 0);
   if (!narrow) yard.style.setProperty("--cw", n < 3 ? "25vw" : `${88 / wide}vw`); else yard.style.removeProperty("--cw");
   const at = (i) => narrow ? w * [0.26, 0.74][i % 2] : n < 3 ? [tx, w * 0.7, w * 0.93][i] : (w * ((i % perRow) + 0.5)) / wide;
@@ -53,6 +62,7 @@ function measure() {
   const y = top1 + (arrange() - 1) * rowHeight + dip(tx / w, sag1);
   $("[data-thread=hero]").style.height = yard.clientHeight - y + "px";
   $("[data-to-rope]").style.height = washing.offsetTop + top2 + dip(tx / w, sag2) + "px";
+  for (const s of drawn) s.was = -1;
   draw(performance.now());
 }
 const progress = (el) => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - vh)); };
@@ -60,6 +70,28 @@ const progress = (el) => { const r = el.getBoundingClientRect(); return clamp(-r
 function hang(el, x, top, sag, lift = 0) {
   const t = clamp(x / w), slope = Math.atan((4 * sag * (1 - 2 * t)) / w);
   el.style.transform = `translate(${x - el.offsetWidth / 2}px, ${top + dip(t, sag) + lift}px) rotate(${swing.get(el).a + slope * 14}deg)`;
+}
+function step({ el, from, to, inner }, p) {
+  const t = clamp((p - from) / (to - from));
+  if (inner) { el.style.opacity = t; inner.style.transform = `scale(${0.7 + 0.3 * ease(t)})`; }
+  else if (!still) el.style.strokeDashoffset = 1 - t;
+}
+function scene(s) {
+  const p = still ? 1 : progress(s.el);
+  if (p === s.was) return;
+  s.was = p;
+  for (const part of s.parts) step(part, p);
+  if (s.pan) s.pan.style.transform = `translateX(${(w - s.pan.getBoundingClientRect().width) * p}px)`;
+  if (s.walk) { const [from, to] = s.walk.dataset.walk.split(" ").map(Number); s.walk.setAttribute("transform", `translate(${from + (to - from) * p} ${still ? 0 : -Math.abs(Math.sin(p * 90)) * 3})`); }
+  if (s.turn) { const [from, to, deg] = s.turn.dataset.turn.split(" ").map(Number); s.turn.style.transform = `rotate(${deg * (1 - clamp((p - from) / (to - from)))}deg)`; }
+  if (s.live) s.live.classList.toggle("live", p >= Number(s.live.dataset.live));
+  if (s.wipe && !still) {
+    // Two passes with a rest between them, so each template can be looked at.
+    const pages = all("img", s.wipe), first = clamp((p - 0.08) / 0.34), second = clamp((p - 0.56) / 0.34);
+    pages[1].style.clipPath = `inset(0 ${100 - first * 100}% 0 0)`;
+    pages[2].style.clipPath = `inset(0 ${100 - second * 100}% 0 0)`;
+    s.wipe.lastElementChild.style.left = (p < 0.5 ? first : second) * 100 + "%";
+  }
 }
 function draw(now) {
   // Washing line in the hero; the cards arrive once, then hang.
@@ -78,10 +110,9 @@ function draw(now) {
   // The tree grows from the line above it.
   const grown = still ? 1 : clamp(progress(kin) * 1.12 + clamp(1 - kin.getBoundingClientRect().top / vh) * 0.12 - 0.12);
   for (const s of steps) {
-    const t = clamp((grown - s.from) / (s.to - s.from));
-    if (s.inner) { s.el.style.opacity = t; s.inner.style.transform = `scale(${0.7 + 0.3 * ease(t)})`; }
-    else if (!still) s.el.style.strokeDashoffset = 1 - t;
+    step(s, grown);
   }
+  for (const s of drawn) scene(s);
   $("[data-under]").style.transform = still ? "" : `scaleY(${clamp((grown - 0.95) / 0.05)})`;
   // The second washing line is pulled along by the scroll.
   const size = photos[0].offsetWidth, space = size * 1.16, run = space * (photos.length - 1);
