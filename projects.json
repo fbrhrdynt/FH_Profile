@@ -14,5 +14,15 @@
     "kind": "Clothing store",
     "background": "#2f2daa",
     "text": "#ffffff"
+  },
+  {
+    "slug": "butata",
+    "name": "BuTata",
+    "url": "/butata/",
+    "kind": "Home and kitchen",
+    "summary": "An Indonesian app for mothers at home. Plan the week's meals, tick off the shopping and the spending records itself.",
+    "image": "/img/butata.webp",
+    "background": "#f6b72b",
+    "text": "#14302b"
   }
 ]
